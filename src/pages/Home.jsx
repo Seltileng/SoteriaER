@@ -12,17 +12,16 @@ import {
   AlertTriangle,
   ArrowRight,
   BedDouble,
+  BellRing,
+  Check,
   ChevronDown,
-  Clock3,
   Info,
   List,
   LoaderCircle,
   LocateFixed,
-  Lock,
   Map as MapIcon,
   MapPin,
   PhoneCall,
-  Radio,
   RefreshCw,
   ServerCrash,
   ShieldCheck,
@@ -34,6 +33,8 @@ import SiteHeader from '../components/SiteHeader';
 import Logo from '../components/Logo';
 import DemoBanner from '../components/DemoBanner';
 import HospitalCard from '../components/HospitalCard';
+import ImageSlot from '../components/ImageSlot';
+import { IMAGES } from '../images';
 import AlertModal from '../components/AlertModal';
 import {
   HospitalListSkeleton,
@@ -43,6 +44,8 @@ import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import {
   DEMO_MODE,
+  EMERGENCY_HREF,
+  EMERGENCY_NUMBER,
   REFRESH_INTERVAL_MS,
 } from '../lib/config';
 import { ALL_AREAS, AREA_GROUPS, DEMO_STORAGE_KEY } from '../lib/demoData';
@@ -378,6 +381,18 @@ export default function Home() {
     return () => window.clearTimeout(timer);
   }, [query]);
 
+  // Hero "Find a hospital now" triggers geolocation; if that fails, bring
+  // the locator card (error + manual area choice) into view.
+  useEffect(() => {
+    if (!geoError) return undefined;
+    const timer = window.setTimeout(() => {
+      document
+        .getElementById('locator-card')
+        ?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [geoError]);
+
   const locateMe = () => {
     setGeoError('');
     if (!('geolocation' in navigator)) {
@@ -489,58 +504,58 @@ export default function Home() {
 
   return (
     <div className="home-page">
+      <SiteHeader theme="light" />
+
+      {DEMO_MODE ? (
+        <div className="container hero__demo">
+          <DemoBanner>
+            Sample hospitals and statuses are shown below. This is a demo, not a live
+            emergency feed. In a real emergency, call {EMERGENCY_NUMBER}.
+          </DemoBanner>
+        </div>
+      ) : null}
+
       <section className="hero">
-        <div className="hero__grid-lines" aria-hidden="true" />
-        <svg
-          className="hero__pulse"
-          viewBox="0 0 720 260"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path d="M0 152 H168 L194 126 L220 180 L250 54 L278 152 H384 L408 126 L432 178 L462 72 L488 152 H720" />
-        </svg>
-
-        <SiteHeader theme="dark" />
-
-        {DEMO_MODE ? (
-          <div className="container hero__demo">
-            <DemoBanner variant="dark">
-              Sample hospitals and statuses are shown below. This is a demo, not a live
-              emergency feed. In a real emergency, call 112.
-            </DemoBanner>
-          </div>
-        ) : null}
-
         <div className="container hero__inner">
           <div className="hero__copy">
-            <p className="hero__eyebrow">
-              <span className="hero__pulse-dot" aria-hidden="true" />
-              Road crash emergency care · Nigeria
-            </p>
-            <h1>
-              Find a hospital that can take them.{' '}
-              <span className="hero__accent">Now.</span>
-            </h1>
+            <h1>Know where to go before you move.</h1>
             <p className="hero__lead">
-              See which nearby hospitals are accepting emergency patients — and
-              whether they have beds, oxygen and blood available right now.
+              See which nearby hospitals in Nigeria are accepting road-crash
+              patients now — beds, oxygen and blood included.
             </p>
-            <ul className="hero__assurances" aria-label="How SoteriaER helps">
-              <li>
-                <Radio size={16} aria-hidden="true" />
-                Staff-reported status
-              </li>
-              <li>
-                <Clock3 size={16} aria-hidden="true" />
-                Refreshes every 15 seconds
-              </li>
-              <li>
-                <Lock size={16} aria-hidden="true" />
-                No account needed
-              </li>
-            </ul>
+            <div className="hero__actions">
+              <button
+                type="button"
+                className="btn btn--primary btn--large hero__find"
+                onClick={locateMe}
+                disabled={locating}
+              >
+                {locating ? (
+                  <LoaderCircle className="spin" size={19} aria-hidden="true" />
+                ) : (
+                  <LocateFixed size={19} aria-hidden="true" />
+                )}
+                {locating ? 'Finding your location…' : 'Find a hospital now'}
+              </button>
+              <a className="btn btn--emergency btn--large" href={EMERGENCY_HREF}>
+                <PhoneCall size={19} aria-hidden="true" />
+                Call {EMERGENCY_NUMBER}
+              </a>
+            </div>
+            <p className="hero__note">No account needed to search.</p>
           </div>
+          <ImageSlot image={IMAGES.hero} variant="hero" className="hero__image" />
+        </div>
+      </section>
 
+      <main>
+        <section
+          className="results-section"
+          ref={resultsRef}
+          aria-label="Find a hospital"
+          tabIndex={-1}
+        >
+          <div className="container">
           <div className="locator-card" id="locator-card">
             <div className="locator-card__head">
               <span className="locator-card__icon" aria-hidden="true">
@@ -611,56 +626,8 @@ export default function Home() {
               {DEMO_MODE ? <span className="sample-chip">Sample data</span> : null}
             </div>
           </div>
-        </div>
-      </section>
 
-      <main>
-        <section
-          className="results-section"
-          ref={resultsRef}
-          aria-labelledby="results-title"
-          tabIndex={-1}
-        >
-          <div className="container">
-            {!query ? (
-              <div className="idle-view">
-                <div className="section-heading">
-                  <p className="eyebrow">After you share a location</p>
-                  <h2 id="results-title">A clearer next step, in seconds.</h2>
-                  <p className="section-heading__lead">
-                    SoteriaER puts hospitals that have confirmed they can take
-                    emergency patients first, then sorts each group by distance.
-                  </p>
-                </div>
-
-                <div className="safety-grid">
-                  <SafetyCard number="01" Icon={Radio} title="Status you can act on">
-                    Hospitals that are accepting emergencies appear first. Stale
-                    updates are clearly marked <strong>Unconfirmed</strong>, so you
-                    know to call ahead.
-                  </SafetyCard>
-                  <SafetyCard number="02" Icon={BedDouble} title="Capacity at a glance">
-                    See whether each hospital reports beds, oxygen and blood as
-                    available, alongside its distance and the last update time.
-                  </SafetyCard>
-                  <SafetyCard number="03" Icon={PhoneCall} title="Call, directions, alert">
-                    Call the hospital, open directions, or send an alert so its
-                    emergency desk knows a crash victim may be on the way.
-                  </SafetyCard>
-                </div>
-
-                <div className="truth-note">
-                  <span className="truth-note__icon" aria-hidden="true">
-                    <ShieldCheck size={20} />
-                  </span>
-                  <p>
-                    <strong>No alert can promise a bed.</strong> An alert only tells
-                    the hospital to expect a possible patient. Call ahead to confirm,
-                    and call 112 if the person is in danger.
-                  </p>
-                </div>
-              </div>
-            ) : (
+            {!query ? null : (
               <>
                 <div className="results-head">
                   <div className="results-head__title">
@@ -768,7 +735,7 @@ export default function Home() {
                         <ArrowRight size={16} aria-hidden="true" />
                       </button>
                     ) : (
-                      <a className="btn btn--danger top-change__action" href="tel:112">
+                      <a className="btn btn--emergency top-change__action" href={EMERGENCY_HREF}>
                         <PhoneCall size={16} aria-hidden="true" />
                         Call 112
                       </a>
@@ -905,7 +872,7 @@ export default function Home() {
                       >
                         Try another area
                       </button>
-                      <a className="btn btn--danger" href="tel:112">
+                      <a className="btn btn--emergency" href={EMERGENCY_HREF}>
                         <PhoneCall size={17} aria-hidden="true" />
                         Call 112
                       </a>
@@ -982,23 +949,119 @@ export default function Home() {
             )}
           </div>
         </section>
+        <section className="landing-section" aria-labelledby="how-title">
+          <div className="container">
+            <p className="eyebrow">How it works</p>
+            <h2 id="how-title">Three steps.</h2>
+            <div className="safety-grid">
+              <SafetyCard number="1" Icon={MapPin} title="Share your location">
+                Tap <strong>Find a hospital now</strong>, or choose your area.
+                No account is needed.
+              </SafetyCard>
+              <SafetyCard number="2" Icon={BedDouble} title="Pick an available hospital">
+                Hospitals that are accepting come first, nearest first. Beds,
+                oxygen and blood are shown for each one.
+              </SafetyCard>
+              <SafetyCard number="3" Icon={BellRing} title="Alert it and head there">
+                Send a short alert, call ahead, then go. An alert does not
+                reserve a bed.
+              </SafetyCard>
+            </div>
+            <ImageSlot image={IMAGES.screenshot} variant="screenshot" className="landing-section__screenshot" />
+          </div>
+        </section>
+
+        <section className="landing-section landing-section--alt" aria-labelledby="why-title">
+          <div className="container landing-split">
+            <div className="landing-split__copy">
+              <p className="eyebrow">Why SoteriaER</p>
+              <h2 id="why-title">Why I built SoteriaER</h2>
+              <p>
+                In a medical emergency, the nearest hospital isn’t always one that
+                can help. It may have no free bed, oxygen, blood or staff, and
+                each wrong stop costs time. I built SoteriaER so people can know
+                where to go before they move.
+              </p>
+              <blockquote className="who-quote">
+                <p>
+                  “Over half of deaths in low- and middle-income countries could
+                  be addressed with effective emergency care.”
+                </p>
+                <cite>World Health Organization</cite>
+              </blockquote>
+            </div>
+            <ImageSlot image={IMAGES.reason} variant="standard" />
+          </div>
+        </section>
+
+        <section className="landing-section" aria-labelledby="hospitals-title">
+          <div className="container landing-split">
+            <div className="landing-split__copy">
+              <p className="eyebrow">For hospitals</p>
+              <h2 id="hospitals-title">Tell people you can help — before they set out.</h2>
+              <ul className="benefit-list">
+                <li>
+                  <Check size={20} aria-hidden="true" />
+                  <span>Show your live status: accepting or not, beds, oxygen and blood.</span>
+                </li>
+                <li>
+                  <Check size={20} aria-hidden="true" />
+                  <span>Get an alert when someone is on the way to you.</span>
+                </li>
+                <li>
+                  <Check size={20} aria-hidden="true" />
+                  <span>No patient names or private details are collected.</span>
+                </li>
+              </ul>
+              <Link className="btn btn--primary btn--large" to="/login">
+                Register your hospital
+              </Link>
+            </div>
+            <ImageSlot image={IMAGES.hospital} variant="standard" />
+          </div>
+        </section>
+
+        <section className="landing-section landing-section--alt" aria-labelledby="faq-title">
+          <div className="container faq">
+            <p className="eyebrow">Questions</p>
+            <h2 id="faq-title">Frequently asked questions</h2>
+            <details className="faq__item">
+              <summary>Is it free?</summary>
+              <p>Yes. SoteriaER is free to use, and you do not need an account to search.</p>
+            </details>
+            <details className="faq__item">
+              <summary>How are statuses kept accurate?</summary>
+              <p>
+                Hospital staff update their own status. SoteriaER shows when each
+                status was last updated. If an update is old, the hospital is
+                marked <strong>Unconfirmed</strong> — call ahead before you travel.
+              </p>
+            </details>
+            <details className="faq__item">
+              <summary>Does an alert reserve a bed?</summary>
+              <p>
+                No. An alert only tells the hospital to expect a possible patient.
+                Call ahead to confirm they can take you.
+              </p>
+            </details>
+          </div>
+        </section>
+
       </main>
 
       <footer className="site-footer">
         <div className="container site-footer__inner">
           <div className="site-footer__brand">
             <Logo />
-            <p>
-              Helping people find emergency hospital care after a road crash in
-              Nigeria.
-            </p>
+            <p>Find a hospital that can take you, before you move.</p>
           </div>
-          <div className="site-footer__links">
+          <nav className="site-footer__links" aria-label="Footer">
+            <a href={EMERGENCY_HREF}>Emergency: call {EMERGENCY_NUMBER}</a>
             <Link to="/login">Staff login</Link>
-            <a href="tel:112">Emergency: call 112</a>
-          </div>
+            <Link to="/privacy">Privacy</Link>
+          </nav>
           <p className="site-footer__legal">
-            Statuses are supplied by hospital staff and can change. An alert is
+            Statuses are reported by hospital staff and can change. An alert is
             never a guarantee of a bed. SoteriaER does not provide medical advice.
           </p>
         </div>
