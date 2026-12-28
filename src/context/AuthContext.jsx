@@ -5,6 +5,8 @@ import {
   DEMO_AUTH_EVENT,
   demoConfirmPending,
   demoGetSession,
+  demoIssueCode,
+  demoPeekCode,
   demoRequestPasswordReset,
   demoResendConfirmation,
   demoResetPassword,
@@ -12,6 +14,7 @@ import {
   demoSignOut,
   demoSignUp,
   demoUpdateProfile,
+  demoVerifyCode,
 } from '../lib/demoBackend';
 import {
   SUPABASE_CONFIGURED,
@@ -19,7 +22,7 @@ import {
   consumeAuthRedirect,
   supabase,
 } from '../lib/supabase';
-import { authErrorMessage } from '../lib/auth';
+import { EMAIL_OTP_LENGTH, authErrorMessage, otpErrorMessage } from '../lib/auth';
 
 const AuthContext = createContext(null);
 
@@ -199,6 +202,70 @@ export function AuthProvider({ children }) {
     return true;
   }, []);
 
+  /**
+   * Send a 6-digit email code for code-based sign-in. shouldCreateUser: false
+   * means unknown emails receive no code; the caller always shows the same
+   * generic message so existence is never revealed.
+   */
+  const sendEmailCode = useCallback(async (email) => {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    if (DEMO_MODE) return { demoCode: demoIssueCode(cleanEmail) };
+    const client = requireSupabase();
+    try {
+      await client.auth.signInWithOtp({
+        email: cleanEmail,
+        options: {
+          shouldCreateUser: false,
+          emailRedirectTo: authRedirectUrl('/auth/callback'),
+        },
+      });
+    } catch {
+      // Ignore upstream errors so this endpoint cannot enumerate accounts.
+    }
+    return true;
+  }, []);
+
+  /**
+   * Verify an email code for login ('email'), sign-up confirmation ('email')
+   * or password recovery ('recovery'). Same plain error in every failure case.
+   */
+  const verifyEmailCode = useCallback(async (email, code, type = 'email') => {
+    const cleanEmail = String(email || '').trim().toLowerCase();
+    const cleanCode = String(code || '').replace(/\D/g, '');
+    if (cleanCode.length !== EMAIL_OTP_LENGTH) {
+      throw new Error(`Enter the ${EMAIL_OTP_LENGTH}-digit code from your email.`);
+    }
+    if (DEMO_MODE) {
+      const next = demoVerifyCode(cleanEmail, cleanCode, type);
+      if (type === 'recovery') return { recovery: true };
+      const mapped = mapDemoSession(next);
+      setSession(mapped);
+      return mapped;
+    }
+    const client = requireSupabase();
+    let result;
+    try {
+      result = await client.auth.verifyOtp({
+        email: cleanEmail,
+        token: cleanCode,
+        type,
+      });
+    } catch (error) {
+      throw new Error(otpErrorMessage(error));
+    }
+    if (result.error) throw new Error(otpErrorMessage(result.error));
+    if (type === 'recovery') {
+      setIsRecovery(true);
+      await applySupabaseSession(result.data.session);
+      return { recovery: true };
+    }
+    const profile = await fetchProfile(result.data.session?.user?.id);
+    const mapped = mapSupabaseSession(result.data.session, profile);
+    setIsRecovery(false);
+    setSession(mapped);
+    return mapped;
+  }, [applySupabaseSession, fetchProfile]);
+
   /** Sample mode only: simulate clicking the confirmation link. */
   const confirmPendingDemo = useCallback(async (email) => {
     if (!DEMO_MODE) return null;
@@ -333,6 +400,9 @@ export function AuthProvider({ children }) {
       signUp,
       resendConfirmation,
       confirmPendingDemo,
+      sendEmailCode,
+      verifyEmailCode,
+      peekDemoCode: (email) => (DEMO_MODE ? demoPeekCode(email) : null),
       signIn,
       signOut,
       requestPasswordReset,
@@ -340,7 +410,7 @@ export function AuthProvider({ children }) {
       updateProfile,
       consumeAuthRedirect: () => consumeAuthRedirect(),
     }),
-    [session, initializing, isRecovery, signUp, resendConfirmation, confirmPendingDemo, signIn, signOut, requestPasswordReset, resetPassword, updateProfile],
+    [session, initializing, isRecovery, signUp, resendConfirmation, confirmPendingDemo, sendEmailCode, verifyEmailCode, signIn, signOut, requestPasswordReset, resetPassword, updateProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

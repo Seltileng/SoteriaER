@@ -1,21 +1,29 @@
 # SoteriaER — email-only Supabase Auth setup
 
-Email + password only. No phone/OTP, social login, or magic links. Public
-emergency search, the **Call 112** button and hospital alerts work without an
-account; `/profile`, `/staff` and `/admin` require sign-in (staff/admin pages
-also require the matching role).
+Email + password **and** 6-digit email codes. No phone/SMS, social login, or
+magic-link-only sign-in: password login stays available, and codes work for
+sign-in, sign-up confirmation and password recovery. Public emergency search,
+the **Call 112** button and hospital alerts work without an account;
+`/profile`, `/staff` and `/admin` require sign-in (staff/admin pages also
+require the matching role).
 
 Pages added by the app:
 
 | Route | Page |
 | --- | --- |
 | `/signup` | Full name, email, password, confirm password (≥ 8 chars) |
-| `/login` | Log in (returns you to where you were) |
-| `/check-email` | “Check your email” with resend + 60 s cooldown |
-| `/forgot-password` | Request a reset link (never reveals if the email exists) |
-| `/reset-password` | Choose a new password (arrive via the emailed link) |
+| `/login` | Two tabs: **Password** (default) and **Email code** |
+| `/check-email` | “Check your email” — enter the 6-digit code or click the link, resend + 60 s cooldown |
+| `/forgot-password` | Send a code (or link), verify it, then set a new password (never reveals if the email exists) |
+| `/reset-password` | “Set new password” (arrive via verified code or emailed link) |
 | `/auth/callback` | Landing page for confirmation/reset email links |
 | `/profile` | Your name, optional phone (add later), read-only role |
+
+Code entry is a single numeric input (`inputMode="numeric"`, paste and
+`autoComplete="one-time-code"`), with the email shown, **Change email** and
+**Resend code** on a 60-second countdown. The expected code length is one
+frontend constant, `EMAIL_OTP_LENGTH = 6` in `src/lib/auth.js`, matching the
+dashboard setting below.
 
 Sessions persist across page reloads (`persistSession` + token auto-refresh in
 `src/lib/supabase.js`). Log out from the account menu in the header.
@@ -57,31 +65,39 @@ Users cannot change their own role: there is no role field anywhere in the
 app UI, the column is not granted to `authenticated`, and the guard trigger
 rejects changes made with a user JWT.
 
-## 2. Enable email auth, require confirmation
+## 2. Enable email auth, confirmation and email codes
 
 **Dashboard → Authentication → Providers → Email**
 
 - **Enable Email provider: ON.** Leave every other provider (Google, Apple,
-  phone, …) **OFF** — sign-up is email + password only.
-- **Confirm email: ON.** New users get a confirmation email and cannot log
-  in until they click it (the app shows “Check your email” after sign-up).
-- **Disable magic-link / email OTP sign-in** (`external_email_magic_link_disabled =
-  true`): keeps password sign-in, confirmation links and recovery links
-  working, while `/auth/v1/otp` returns “Login with magic link is disabled”.
+  phone, …) **OFF** — email only, no SMS.
+- **Confirm email: ON.** New users must confirm with a code or link before
+  their first login.
+- **Allow magic link / email OTP sign-in: ON**
+  (`external_email_magic_link_disabled = false`). This is required for
+  `signInWithOtp` and `verifyOtp` to work. The app never exposes a
+  passwordless-only login: the code tab calls `signInWithOtp` with
+  `shouldCreateUser: false`, so unknown emails receive no code. Supabase can
+  return `422 otp_disabled` ("Signups not allowed for otp") for an unknown
+  address; the app deliberately ignores every error here and always shows the
+  same generic message, so the UI never reveals whether an email is
+  registered. Links in the emails still work too.
 - **Secure email change: ON** (recommended; requires confirming the new
   address too).
 - Password requirements (Authentication → Providers → Email → Password, or
   Authentication → Settings): **minimum length 8**. The app also validates
-  ≥ 8 characters client-side. Minimum/maximum password length settings are
-  enforced by Supabase on sign-up and reset.
-- Optional but recommended: enable **leaked password protection** and set
-  reasonable **rate limits** (Authentication → Rate Limits) for sign-up,
-  sign-in and token refresh.
+  ≥ 8 characters client-side.
+
+**Dashboard → Authentication → Settings → OTP settings (or Email OTP)**
+
+- **Email OTP length: 6** (`mailer_otp_length = 6`) — must match
+  `EMAIL_OTP_LENGTH` in `src/lib/auth.js`.
+- **Email OTP expiry: 600 seconds / 10 minutes** (`mailer_otp_exp = 600`).
 
 > The default Supabase mailer is rate-limited (a few emails/hour) and is
 > meant for development. For production, configure custom SMTP
-> (Authentication → Emails → SMTP Settings — e.g. Brevo) so confirmation and
-> reset emails actually arrive.
+> (Authentication → Emails → SMTP Settings — e.g. Brevo) so confirmation,
+> sign-in and reset emails actually arrive.
 
 ## 3. Site URL and redirect URLs
 
@@ -106,34 +122,48 @@ rejects changes made with a user JWT.
 The app sends Supabase these `emailRedirectTo` / `redirectTo` values:
 
 - sign-up confirmation → `<origin>/auth/callback`
+- code login (`signInWithOtp`) → `<origin>/auth/callback` (for the link in the email)
 - password reset → `<origin>/auth/callback?next=/reset-password`
 
-`/auth/callback` exchanges the tokens in the link for a session, then sends
-the user back to where they were (stored before sign-up, kept in
-sessionStorage across the trip to the inbox) or to `/profile` / `/staff`
-depending on role. Reset links land on `/reset-password` via the same page.
+`/auth/callback` exchanges the tokens in a link for a session, then sends the
+user back to where they were (stored before sign-up, kept in sessionStorage
+across the trip to the inbox) or to `/profile` / `/staff` depending on role.
+Reset links land on `/reset-password` via the same page.
 
-## 4. Email templates
+## 4. Email templates — add `{{ .Token }}`
 
-**Dashboard → Authentication → Email Templates.** Keep the
-`{{ .ConfirmationURL }}` placeholder exactly as-is — it carries the token.
-Suggested minimal templates (subject + body):
+**Dashboard → Authentication → Emails → Email Templates.** Add the
+`{{ .Token }}` placeholder to all three templates so each email includes the
+6-digit code, and **keep `{{ .ConfirmationURL }}` exactly as-is** so the
+existing link flows keep working. Suggested minimal templates:
 
-**Confirm signup** — Subject: `Confirm your SoteriaER email`
+**Confirm signup** — Subject: `Confirm your email address`
 
 ```html
-<h2>Welcome to SoteriaER</h2>
-<p>Confirm your email address to finish creating your account:</p>
-<p><a href="{{ .ConfirmationURL }}">Confirm my email</a></p>
+<h2>Confirm your email address</h2>
+<p>Your SoteriaER confirmation code is <strong>{{ .Token }}</strong>. It expires in 10 minutes.</p>
+<p>Enter the code on the confirmation screen, or follow the link below:</p>
+<p><a href="{{ .ConfirmationURL }}">Confirm email address</a></p>
 <p>If you didn't create this account, ignore this email.</p>
+```
+
+**Magic link** (used for code sign-in) — Subject: `Your SoteriaER sign-in code`
+
+```html
+<h2>Your SoteriaER sign-in code</h2>
+<p>Your sign-in code is <strong>{{ .Token }}</strong>. It expires in 10 minutes.</p>
+<p>Enter it on the “Email code” tab, or follow the link below:</p>
+<p><a href="{{ .ConfirmationURL }}">Sign in</a></p>
+<p>If you didn't request this, ignore this email.</p>
 ```
 
 **Reset password** — Subject: `Reset your SoteriaER password`
 
 ```html
 <h2>Reset your SoteriaER password</h2>
-<p>Choose a new password (at least 8 characters):</p>
-<p><a href="{{ .ConfirmationURL }}">Reset my password</a></p>
+<p>Your password reset code is <strong>{{ .Token }}</strong>. It expires in 10 minutes.</p>
+<p>Enter it on the reset screen, or follow the link below:</p>
+<p><a href="{{ .ConfirmationURL }}">Reset password</a></p>
 <p>If you didn't request this, ignore this email — your password won't change.</p>
 ```
 
@@ -156,24 +186,30 @@ it with `VITE_`; it lives only in `server/.env`.
 
 1. **Sign up** at `/signup` with a fresh email → you land on
    “Check your email”; no session yet.
-2. **Resend** — click resend; button shows a 60 s cooldown; a second
-   confirmation email arrives.
-3. **Login before confirming** — rejected with “Confirm your email first”.
-4. **Confirm** — click the email link → you are signed in and returned to
-   where you started (e.g. `/profile`, or the protected page you originally
-   opened, which redirected you to `/login` first).
+2. **Confirmation code** — enter the 6-digit code from the email (or click the
+   link) → signed in and returned to where you started. A wrong code shows
+   “That code is incorrect or has expired. Request a new one.”
+3. **Resend** — request a new code; the button shows a 60 s cooldown; the old
+   code stops working and the new one confirms the account.
+4. **Login before confirming** — rejected with “Confirm your email first”.
 5. Check in the Dashboard that a `profiles` row exists with `role = 'user'`
    and your full name. As this user, `/staff` and `/admin` show
    “You don't have access”; the profile page lets you add a phone number.
-6. **Reload** the page — you stay signed in (session persisted).
-7. **Log out** via the account menu (top right) → back at the public search.
+6. **Code login** — on `/login`, open the **Email code** tab, send a code and
+   verify it. Try an unregistered email too: the message is identical and no
+   email is sent.
+7. **Password login** — switch back to **Password** and sign in normally.
+   Reload the page: you stay signed in. Log out via the account menu.
 8. **Forgot password** at `/forgot-password` with a registered *and* an
    unregistered email — both show the same “if an account exists…” message;
-   only the registered one receives mail.
-9. **Reset** — click the link, set a new password (≥ 8 chars), log in with
-   it. The old password no longer works.
-10. **Roles** — promote a test account to `staff`/`admin` with the SQL in
+   only the registered one receives a code.
+9. **Reset** — enter the 6-digit code → “Set new password”, choose a new
+   password (≥ 8 chars), log in with it. The old password no longer works.
+   The emailed reset link still works as before.
+10. **Expired code** — wait past 10 minutes (or temporarily set OTP expiry to
+    2 s in the dashboard), then verify: plain expiry error, no session.
+11. **Roles** — promote a test account to `staff`/`admin` with the SQL in
     §1; the header gains **Dashboard** (staff/admin) and **Admin** (admin).
     Confirm a plain `user` still cannot change their role from `/profile`
     (there is no such control; the API rejects it too).
-11. Public pages (`/`, search, call button, alerts) work logged out.
+12. Public pages (`/`, search, call button, alerts) work logged out.

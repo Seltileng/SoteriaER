@@ -146,18 +146,22 @@ endpoint table and smoke tests are in [`server/README.md`](server/README.md).
 
 ## Supabase Auth setup (live mode)
 
-Email + password only (no phone/OTP, social or magic-link login). Sign-up
-(`/signup`), login, check-your-email with resend/cooldown, forgot/reset
-password, `/profile` and an account menu with log out are implemented;
-public search, the call button and alerts need no account.
+Email + password and 6-digit email codes (no phone/SMS, social or
+passwordless-only login). Sign-up (`/signup`), two-tab login (**Password** /
+**Email code**), check-your-email with code entry + resend/cooldown,
+forgot/reset password via code or link, `/profile` and an account menu with
+log out are implemented; public search, the call button and alerts need no
+account.
 
 1. Follow the step-by-step guide in [`supabase/AUTH_SETUP.md`](supabase/AUTH_SETUP.md):
    run [`supabase/schema.sql`](supabase/schema.sql) (a trigger gives every new
    account a `profiles` row with role `user`; only an admin can promote to
    `staff`/`admin`; RLS restricts users to their own row), enable the Email
-   provider with **Confirm email ON** and minimum password length 8, and set
-   the Site URL / redirect URLs (`<origin>/auth/callback`,
-   `<origin>/reset-password`) plus the confirmation/reset email templates.
+   provider with **Confirm email ON**, **Magic link / OTP sign-in ON** and
+   minimum password length 8, set **Email OTP length 6** and **10-minute
+   expiry**, and set the Site URL / redirect URLs (`<origin>/auth/callback`,
+   `<origin>/reset-password`) plus `{{ .Token }}` in the Confirm signup,
+   Magic link and Reset password email templates.
 2. Put the project URL and anon key (`VITE_SUPABASE_URL`,
    `VITE_SUPABASE_ANON_KEY`) in `.env` — see `.env.example`. Never put the
    service-role key in the frontend.
