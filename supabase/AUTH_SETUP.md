@@ -65,6 +65,9 @@ rejects changes made with a user JWT.
   phone, …) **OFF** — sign-up is email + password only.
 - **Confirm email: ON.** New users get a confirmation email and cannot log
   in until they click it (the app shows “Check your email” after sign-up).
+- **Disable magic-link / email OTP sign-in** (`external_email_magic_link_disabled =
+  true`): keeps password sign-in, confirmation links and recovery links
+  working, while `/auth/v1/otp` returns “Login with magic link is disabled”.
 - **Secure email change: ON** (recommended; requires confirming the new
   address too).
 - Password requirements (Authentication → Providers → Email → Password, or
