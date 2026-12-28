@@ -119,7 +119,7 @@ The client normalises both camelCase (`updatedAt`, `distanceKm`) and snake_case 
 ### Assumptions made where the brief was silent
 
 - **Admin list**: there is no dedicated admin list endpoint in the brief, so the admin page loads hospitals through the public `GET /api/hospitals?lat=9.0765&lng=7.3986` (central Nigeria, so all entries are returned) and filters client-side.
-- **Auth**: any authenticated session may open `/staff` and `/admin`; the backend is expected to enforce roles on `/api/admin/*` and scope `/api/staff/*` to the caller's hospital. The UI reads a `role` claim if present for display, but does not gate routes on it.
+- **Auth**: routes are gated by the `profiles` role loaded by the frontend (`/admin` = admin, `/staff` = staff/admin, `/profile` = any signed-in user); the backend independently enforces roles on `/api/admin/*` and scopes `/api/staff/*` to the caller's hospital.
 - **Response bodies**: `POST /api/alerts` and `DELETE` may return empty or any JSON body. `PATCH`/`POST` responses may return the updated hospital or just `{}`/the fallback; the UI merges returned fields tolerantly and falls back to the submitted values.
 
 ### Ranking, staleness and caching
@@ -146,10 +146,25 @@ endpoint table and smoke tests are in [`server/README.md`](server/README.md).
 
 ## Supabase Auth setup (live mode)
 
-1. Create a Supabase project and enable the Email provider.
-2. Create staff/admin users (email + password) in Authentication → Users. Optionally set `app_metadata.role` to `staff` or `admin`.
-3. Put the project URL and anon key in `.env`. No database tables are used directly by this frontend — the SoteriaER API verifies the Supabase JWT on staff/admin routes.
-4. Staff accounts must be linked to a hospital on the backend so `GET /api/staff/hospital` returns it.
+Email + password only (no phone/OTP, social or magic-link login). Sign-up
+(`/signup`), login, check-your-email with resend/cooldown, forgot/reset
+password, `/profile` and an account menu with log out are implemented;
+public search, the call button and alerts need no account.
+
+1. Follow the step-by-step guide in [`supabase/AUTH_SETUP.md`](supabase/AUTH_SETUP.md):
+   run [`supabase/schema.sql`](supabase/schema.sql) (a trigger gives every new
+   account a `profiles` row with role `user`; only an admin can promote to
+   `staff`/`admin`; RLS restricts users to their own row), enable the Email
+   provider with **Confirm email ON** and minimum password length 8, and set
+   the Site URL / redirect URLs (`<origin>/auth/callback`,
+   `<origin>/reset-password`) plus the confirmation/reset email templates.
+2. Put the project URL and anon key (`VITE_SUPABASE_URL`,
+   `VITE_SUPABASE_ANON_KEY`) in `.env` — see `.env.example`. Never put the
+   service-role key in the frontend.
+3. The SoteriaER API verifies the Supabase JWT on staff/admin routes and uses
+   the `profiles` role: staff must also be linked to a hospital so
+   `GET /api/staff/hospital` returns it. Sample mode (no `VITE_API_URL`)
+   keeps local sample accounts and simulates this flow in-browser.
 
 ## Deploying
 

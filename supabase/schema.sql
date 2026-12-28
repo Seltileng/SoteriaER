@@ -46,15 +46,89 @@ create trigger hospitals_touch_updated_at
   for each row execute function public.touch_updated_at();
 
 -- ----------------------------------------------------------------- profiles
+-- One row per auth user. Every new account starts as role 'user' (created by
+-- the on_auth_user_created trigger below); only an admin may later set
+-- 'staff' (linked to a hospital) or 'admin'. Users can edit only their own
+-- full_name/phone (see grants + RLS + guard trigger below).
 create table if not exists public.profiles (
   user_id     uuid primary key references auth.users (id) on delete cascade,
-  role        text not null constraint profiles_role_check check (role in ('staff', 'admin')),
+  role        text not null default 'user'
+              constraint profiles_role_check check (role in ('user', 'staff', 'admin')),
+  full_name   text,
+  phone       text,
   hospital_id uuid references public.hospitals (id) on delete set null,
   constraint profiles_staff_needs_hospital
-    check (role = 'admin' or hospital_id is not null)
+    check (role <> 'staff' or hospital_id is not null)
 );
 
+-- Idempotent upgrades for databases created before the 'user' role existed.
+alter table public.profiles add column if not exists full_name text;
+alter table public.profiles add column if not exists phone text;
+alter table public.profiles alter column role set default 'user';
+alter table public.profiles drop constraint if exists profiles_role_check;
+alter table public.profiles add constraint profiles_role_check
+  check (role in ('user', 'staff', 'admin'));
+alter table public.profiles drop constraint if exists profiles_staff_needs_hospital;
+alter table public.profiles add constraint profiles_staff_needs_hospital
+  check (role <> 'staff' or hospital_id is not null);
+
 create index if not exists profiles_hospital_idx on public.profiles (hospital_id);
+
+-- Trigger: create the profile row automatically when an auth user signs up.
+-- full_name comes from sign-up metadata (options.data.full_name). The role
+-- is always 'user' here — never trust client-supplied role metadata.
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (user_id, role, full_name)
+  values (
+    new.id,
+    'user',
+    nullif(btrim(coalesce(new.raw_user_meta_data ->> 'full_name', '')), '')
+  )
+  on conflict (user_id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+-- Backfill profiles for accounts created before the trigger existed.
+insert into public.profiles (user_id, role, full_name)
+select u.id, 'user', nullif(btrim(coalesce(u.raw_user_meta_data ->> 'full_name', '')), '')
+from auth.users u
+on conflict (user_id) do nothing;
+
+-- Guard: a signed-in user (via PostgREST, auth.role() = 'authenticated') may
+-- never change role/hospital_id. The SQL Editor (auth.uid() null) and the
+-- service role (used by the API / admin tooling) still can.
+create or replace function public.guard_profile_roles()
+returns trigger
+language plpgsql
+as $$
+begin
+  if new.role is distinct from old.role
+     or new.hospital_id is distinct from old.hospital_id then
+    if auth.uid() is not null
+       and coalesce(auth.role(), '') <> 'service_role' then
+      raise exception 'Only an admin can change roles.';
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_guard_roles on public.profiles;
+create trigger profiles_guard_roles
+  before update on public.profiles
+  for each row execute function public.guard_profile_roles();
 
 -- -------------------------------------------------------------------- alerts
 -- No victim names or personal details: only a hospital and a short note.
@@ -74,6 +148,10 @@ create index if not exists alerts_hospital_created_idx
 grant select on public.hospitals to anon, authenticated;
 grant update on public.hospitals to authenticated;
 grant select on public.profiles to authenticated;
+-- Users may update only their name/phone on their own row (RLS scopes the
+-- row); role and hospital_id are not granted, and the guard trigger above
+-- blocks role changes even if a grant is added later by mistake.
+grant update (full_name, phone) on public.profiles to authenticated;
 grant select on public.alerts to authenticated;
 grant all on all tables in schema public to service_role;
 
@@ -91,7 +169,7 @@ as $$
   select exists (
     select 1 from public.profiles p
     where p.user_id = auth.uid()
-      and (p.role = 'admin' or p.hospital_id = p_hospital_id)
+      and (p.role = 'admin' or (p.role = 'staff' and p.hospital_id = p_hospital_id))
   );
 $$;
 
@@ -111,12 +189,22 @@ create policy hospitals_staff_update_own
   using (public.has_hospital_access(id))
   with check (public.has_hospital_access(id));
 
--- Profiles: a signed-in user may read only their own profile row.
+-- Profiles: a signed-in user may read and update only their own profile row.
+-- There is deliberately NO insert/delete policy for anon/authenticated:
+-- rows are created by the trigger above and roles are changed only by an
+-- admin (SQL Editor / service role).
 drop policy if exists profiles_read_own on public.profiles;
 create policy profiles_read_own
   on public.profiles for select
   to authenticated
   using (user_id = auth.uid());
+
+drop policy if exists profiles_update_own on public.profiles;
+create policy profiles_update_own
+  on public.profiles for update
+  to authenticated
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
 
 -- Alerts: staff/admin may read alerts for their own hospital.
 -- There is deliberately NO insert policy for anon/authenticated:

@@ -27,7 +27,7 @@ export function createRequireAuth({ repository, verifyToken }) {
 
     const profile = await repository.getProfile(user.id);
     if (!profile) {
-      throw new HttpError(403, 'This account is not linked to a hospital.');
+      throw new HttpError(403, 'This account has not been granted staff or admin access.');
     }
     req.user = user;
     req.profile = profile;

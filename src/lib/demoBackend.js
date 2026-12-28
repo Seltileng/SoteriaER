@@ -227,14 +227,79 @@ export function demoGetSession() {
   const account = DEMO_ACCOUNTS.find(
     (item) => item.email === session.user.email && item.role === session.user.app_metadata?.role,
   );
-  if (!account) return null;
-  return buildDemoSession(account);
+  if (account) return buildDemoSession(account);
+  const registered = readRegisteredUsers().find(
+    (item) => item.email === session.user.email && item.confirmed,
+  );
+  if (registered) return buildRegisteredSession(registered);
+  return null;
+}
+
+export function demoUpdateProfile({ fullName, phone }) {
+  const session = demoGetSession();
+  if (!session?.user?.email) throw new Error('You are signed out. Please sign in again.');
+  const users = readRegisteredUsers();
+  const registered = users.find((item) => item.email === session.user.email);
+  if (registered) {
+    registered.fullName = String(fullName || '').trim();
+    registered.phone = phone ? String(phone).trim() : null;
+    writeRegisteredUsers(users);
+  }
+  const next = buildDemoSessionFromEmail(session.user.email, fullName, phone);
+  memorySession = next;
+  try {
+    localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(next));
+  } catch {
+    // Memory session still holds.
+  }
+  notify(DEMO_AUTH_EVENT);
+  return next;
+}
+
+function buildDemoSessionFromEmail(email, fullName, phone) {
+  const account = DEMO_ACCOUNTS.find((item) => item.email === email);
+  if (account) {
+    const session = buildDemoSession(account);
+    session.user.user_metadata = {
+      ...session.user.user_metadata,
+      full_name: fullName || account.label,
+      phone: phone || null,
+    };
+    return session;
+  }
+  const registered = readRegisteredUsers().find((item) => item.email === email);
+  return buildRegisteredSession({
+    ...(registered || {}),
+    email,
+    fullName: fullName || registered?.fullName || '',
+    phone: phone ?? registered?.phone ?? null,
+  });
 }
 
 export function demoSignIn(email, password) {
   const normalizedEmail = String(email || '').trim().toLowerCase();
+  const override = readPasswordOverrides()[normalizedEmail]?.password;
+  const registered = readRegisteredUsers().find((item) => item.email === normalizedEmail);
+  if (registered && !DEMO_ACCOUNTS.some((item) => item.email === normalizedEmail)) {
+    if (!registered.confirmed) {
+      throw new Error('This email has not been confirmed yet. Check your inbox for the confirmation link.');
+    }
+    if (override ? override !== password : registered.password !== password) {
+      throw new Error('Email or password is incorrect. In sample mode, use one of the sample accounts shown below.');
+    }
+    const session = buildRegisteredSession(registered);
+    memorySession = session;
+    try {
+      localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(session));
+    } catch {
+      // Memory session still keeps this tab signed in.
+    }
+    notify(DEMO_AUTH_EVENT);
+    return session;
+  }
   const account = DEMO_ACCOUNTS.find((item) => item.email === normalizedEmail);
-  if (!account || account.password !== password) {
+  const effectivePassword = override || account?.password;
+  if (!account || effectivePassword !== password) {
     throw new Error(
       'Email or password is incorrect. In sample mode, use one of the sample accounts shown below.',
     );
@@ -249,6 +314,134 @@ export function demoSignIn(email, password) {
   }
   notify(DEMO_AUTH_EVENT);
   return session;
+}
+
+const DEMO_REGISTERED_KEY = 'soteriaer_demo_registered_users_v1';
+const DEMO_RESET_KEY = 'soteriaer_demo_reset_v1';
+
+function readRegisteredUsers() {
+  try {
+    const raw = localStorage.getItem(DEMO_REGISTERED_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeRegisteredUsers(users) {
+  try {
+    localStorage.setItem(DEMO_REGISTERED_KEY, JSON.stringify(users));
+  } catch {
+    // Sample-only persistence; the in-memory session still works this tab.
+  }
+}
+
+function readPasswordOverrides() {
+  try {
+    const raw = localStorage.getItem(DEMO_RESET_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function buildRegisteredSession(user) {
+  return {
+    access_token: 'sample-token-user',
+    token_type: 'bearer',
+    demo: true,
+    user: {
+      id: user.id,
+      email: user.email,
+      app_metadata: { role: 'user', provider: 'demo' },
+      user_metadata: { role: 'user', full_name: user.fullName, phone: user.phone || null },
+    },
+  };
+}
+
+/** Sample-mode sign-up: pending until "confirmed" on the check-email page. */
+export function demoSignUp({ fullName, email, password }) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const taken =
+    DEMO_ACCOUNTS.some((item) => item.email === normalizedEmail) ||
+    readRegisteredUsers().some((item) => item.email === normalizedEmail);
+  if (taken) {
+    throw new Error('An account with this email already exists. Try logging in instead.');
+  }
+  const users = readRegisteredUsers();
+  users.push({
+    id: makeId('sample-user'),
+    fullName: String(fullName || '').trim(),
+    email: normalizedEmail,
+    // Demo only, in this browser — never used in live mode.
+    password,
+    phone: null,
+    confirmed: false,
+  });
+  writeRegisteredUsers(users);
+  return { needsConfirmation: true };
+}
+
+export function demoResendConfirmation(email) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  // Sample mode sends no email; the check-email page simulates confirmation.
+  return readRegisteredUsers().some((item) => item.email === normalizedEmail);
+}
+
+export function demoConfirmPending(email) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const users = readRegisteredUsers();
+  const user = users.find((item) => item.email === normalizedEmail);
+  if (!user) throw new Error('No sample sign-up found for that email. Please sign up again.');
+  user.confirmed = true;
+  writeRegisteredUsers(users);
+  const session = buildRegisteredSession(user);
+  memorySession = session;
+  try {
+    localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // Memory session still keeps this tab signed in.
+  }
+  notify(DEMO_AUTH_EVENT);
+  return session;
+}
+
+export function demoRequestPasswordReset(email) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  // Deliberately no signal about whether the email exists (same rule as live).
+  const overrides = readPasswordOverrides();
+  overrides[normalizedEmail] = { requested: true, password: overrides[normalizedEmail]?.password || null };
+  try {
+    localStorage.setItem(DEMO_RESET_KEY, JSON.stringify(overrides));
+  } catch {
+    // Nothing to persist.
+  }
+  return true;
+}
+
+export function demoResetPassword(email, newPassword) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const overrides = readPasswordOverrides();
+  if (!overrides[normalizedEmail]?.requested) {
+    throw new Error('This reset link is invalid or has expired. Request a new one.');
+  }
+  overrides[normalizedEmail] = { requested: false, password: newPassword };
+  try {
+    localStorage.setItem(DEMO_RESET_KEY, JSON.stringify(overrides));
+  } catch {
+    // Nothing to persist.
+  }
+  const users = readRegisteredUsers();
+  const registered = users.find((item) => item.email === normalizedEmail);
+  if (registered) {
+    registered.password = newPassword;
+    writeRegisteredUsers(users);
+  }
+  // Force a fresh login with the new password.
+  demoSignOut();
+  return true;
 }
 
 export function demoSignOut() {
