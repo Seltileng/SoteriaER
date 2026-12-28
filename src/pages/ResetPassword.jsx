@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, LoaderCircle } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 import PasswordField from '../components/PasswordField';
@@ -10,6 +10,7 @@ import { consumeAuthRedirect } from '../lib/supabase';
 
 export default function ResetPassword() {
   const { isAuthenticated, isRecovery, initializing, resetPassword, signOut } = useAuth();
+  const location = useLocation();
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -74,9 +75,9 @@ export default function ResetPassword() {
 
   return (
     <AuthLayout
-      eyebrow="Reset password"
-      title="Choose a new password"
-      description={`At least ${PASSWORD_MIN_LENGTH} characters. You'll stay signed in on this device.`}
+      eyebrow="Set new password"
+      title="Set new password"
+      description={`${location.state?.email ? `For ${location.state.email}. ` : ''}At least ${PASSWORD_MIN_LENGTH} characters. You'll stay signed in on this device.`}
     >
       <form className="form-stack" onSubmit={handleSubmit} noValidate>
         <PasswordField

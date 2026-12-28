@@ -6,6 +6,7 @@ import PasswordField from '../components/PasswordField';
 import { useAuth } from '../context/AuthContext';
 import { PASSWORD_MIN_LENGTH } from '../lib/auth';
 import { DEMO_MODE } from '../lib/config';
+import { codeCooldownKey, startCodeCooldown } from '../lib/otp';
 import { SUPABASE_CONFIGURED } from '../lib/supabase';
 
 function defaultForRole(role) {
@@ -50,9 +51,14 @@ export default function SignUp() {
         } catch {
           // Query param below still carries it.
         }
+        startCodeCooldown(codeCooldownKey('signup', cleanEmail));
         navigate(`/check-email?email=${encodeURIComponent(cleanEmail)}`, {
           replace: true,
-          state: { email: cleanEmail, from: location.state?.from },
+          state: {
+            email: cleanEmail,
+            from: location.state?.from,
+            demoCode: result?.demoCode,
+          },
         });
       } else {
         // Confirmation disabled in Supabase for this project: already signed in.

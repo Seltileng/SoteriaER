@@ -1,4 +1,5 @@
 import { haversineKm } from './geo';
+import { EMAIL_OTP_EXPIRY_MINUTES, EMAIL_OTP_LENGTH } from './auth';
 import {
   DEMO_ACCOUNTS,
   DEMO_SESSION_KEY,
@@ -381,13 +382,104 @@ export function demoSignUp({ fullName, email, password }) {
     confirmed: false,
   });
   writeRegisteredUsers(users);
-  return { needsConfirmation: true };
+  return { needsConfirmation: true, demoCode: demoIssueCode(normalizedEmail) };
+}
+
+const DEMO_OTP_KEY = 'soteriaer_demo_otp_v1';
+
+function readCodes() {
+  try {
+    const parsed = JSON.parse(sessionStorage.getItem(DEMO_OTP_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeCodes(codes) {
+  try {
+    sessionStorage.setItem(DEMO_OTP_KEY, JSON.stringify(codes));
+  } catch {
+    // Nothing to persist; the code is only a sample-mode convenience.
+  }
+}
+
+/** Sample mode sends no email; show the code on screen instead. */
+export function demoIssueCode(email) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  let digits = '';
+  for (let i = 0; i < EMAIL_OTP_LENGTH; i += 1) {
+    digits += String(Math.floor(Math.random() * 10));
+  }
+  const codes = readCodes();
+  codes[normalizedEmail] = {
+    code: digits,
+    expiresAt: Date.now() + EMAIL_OTP_EXPIRY_MINUTES * 60 * 1000,
+  };
+  writeCodes(codes);
+  return digits;
+}
+
+export function demoPeekCode(email) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const entry = readCodes()[normalizedEmail];
+  return entry && Date.now() < entry.expiresAt ? entry.code : null;
+}
+
+export function demoVerifyCode(email, code, type = 'email') {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  const cleanCode = String(code || '').replace(/\D/g, '');
+  const codes = readCodes();
+  const entry = codes[normalizedEmail];
+  if (!entry || entry.code !== cleanCode || Date.now() > entry.expiresAt) {
+    throw new Error('That code is incorrect or has expired. Request a new one.');
+  }
+  delete codes[normalizedEmail];
+  writeCodes(codes);
+
+  if (type === 'recovery') {
+    const overrides = readPasswordOverrides();
+    overrides[normalizedEmail] = {
+      ...(overrides[normalizedEmail] || {}),
+      requested: true,
+    };
+    try {
+      localStorage.setItem(DEMO_RESET_KEY, JSON.stringify(overrides));
+      sessionStorage.setItem('soteriaer_demo_reset_email', normalizedEmail);
+    } catch {
+      // Sample-only persistence.
+    }
+    return null;
+  }
+
+  const account = DEMO_ACCOUNTS.find((item) => item.email === normalizedEmail);
+  const session = account ? buildDemoSession(account) : null;
+  if (!session) {
+    const users = readRegisteredUsers();
+    const registered = users.find((item) => item.email === normalizedEmail);
+    if (!registered) {
+      throw new Error('That code is incorrect or has expired. Request a new one.');
+    }
+    registered.confirmed = true;
+    writeRegisteredUsers(users);
+  }
+  const next = session || buildRegisteredSession(
+    readRegisteredUsers().find((item) => item.email === normalizedEmail),
+  );
+  memorySession = next;
+  try {
+    localStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(next));
+  } catch {
+    // Memory session still keeps this tab signed in.
+  }
+  notify(DEMO_AUTH_EVENT);
+  return next;
 }
 
 export function demoResendConfirmation(email) {
   const normalizedEmail = String(email || '').trim().toLowerCase();
-  // Sample mode sends no email; the check-email page simulates confirmation.
-  return readRegisteredUsers().some((item) => item.email === normalizedEmail);
+  // Sample mode sends no email; the code is shown on the check-email page.
+  return { demoCode: demoIssueCode(normalizedEmail) };
 }
 
 export function demoConfirmPending(email) {
@@ -418,7 +510,7 @@ export function demoRequestPasswordReset(email) {
   } catch {
     // Nothing to persist.
   }
-  return true;
+  return { demoCode: demoIssueCode(normalizedEmail) };
 }
 
 export function demoResetPassword(email, newPassword) {

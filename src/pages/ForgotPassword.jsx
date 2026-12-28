@@ -1,16 +1,22 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AlertTriangle, ArrowRight, CheckCircle2, LoaderCircle, Mail } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
+import EmailCodeForm from '../components/EmailCodeForm';
 import { useAuth } from '../context/AuthContext';
 import { DEMO_MODE } from '../lib/config';
+import { EMAIL_OTP_EXPIRY_MINUTES, EMAIL_OTP_LENGTH } from '../lib/auth';
+import { codeCooldownKey, startCodeCooldown } from '../lib/otp';
 
 export default function ForgotPassword() {
-  const { requestPasswordReset } = useAuth();
+  const { requestPasswordReset, verifyEmailCode } = useAuth();
   const location = useLocation();
+  const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const [codeEmail, setCodeEmail] = useState('');
+  const [demoCode, setDemoCode] = useState('');
   const [error, setError] = useState('');
 
   const handleSubmit = async (event) => {
@@ -32,20 +38,41 @@ export default function ForgotPassword() {
     setError('');
     try {
       // Same outcome whether or not the email is registered.
-      await requestPasswordReset(cleanEmail);
+      const result = await requestPasswordReset(cleanEmail);
+      startCodeCooldown(codeCooldownKey('recovery', cleanEmail));
+      setCodeEmail(cleanEmail);
+      setDemoCode(result?.demoCode || '');
       setSent(true);
     } catch {
-      setError("We couldn't send the reset email. Check your connection and try again.");
+      setError("We couldn't send the code. Check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const handleVerify = async (code) => {
+    await verifyEmailCode(codeEmail, code, 'recovery');
+    navigate('/reset-password', {
+      replace: true,
+      state: { email: codeEmail, from: location.state?.from },
+    });
+  };
+
+  const handleResend = async () => {
+    const result = await requestPasswordReset(codeEmail);
+    if (DEMO_MODE) setDemoCode(result?.demoCode || '');
+    return result;
   };
 
   return (
     <AuthLayout
       eyebrow="Forgot password"
       title="Reset your password"
-      description="Enter your account email and we'll send you a link to choose a new password."
+      description={
+        sent
+          ? `Enter the ${EMAIL_OTP_LENGTH}-digit code we sent to ${codeEmail} to set a new password.`
+          : "Enter your account email and we'll send you a code (or a reset link) to choose a new password."
+      }
       footer={
         <>
           Remembered it?{' '}
@@ -58,19 +85,25 @@ export default function ForgotPassword() {
           <p className="form-success" role="status">
             <CheckCircle2 size={16} aria-hidden="true" />
             <span>
-              If an account exists for that email, a password reset link is on its
-              way. Check your inbox and spam folder — the link expires soon.
+              If an account exists for that email, a {EMAIL_OTP_LENGTH}-digit code is on
+              its way. It expires in {EMAIL_OTP_EXPIRY_MINUTES} minutes.
             </span>
           </p>
-          {DEMO_MODE ? (
-            <Link className="btn btn--primary btn--full btn--large" to="/reset-password">
-              Sample mode: continue to reset
-              <ArrowRight size={18} aria-hidden="true" />
-            </Link>
-          ) : null}
-          <Link className="btn btn--outline btn--full" to="/login" state={location.state}>
-            Back to log in
-          </Link>
+          <EmailCodeForm
+            email={codeEmail}
+            purpose="recovery"
+            label="Verify and set new password"
+            demoCode={DEMO_MODE ? demoCode : null}
+            onVerify={handleVerify}
+            onResend={handleResend}
+            onChangeEmail={() => {
+              setSent(false);
+              setEmail(codeEmail);
+              setDemoCode('');
+              setError('');
+            }}
+            hint="Prefer a link? Open the reset link in your email instead."
+          />
         </div>
       ) : (
         <form className="form-stack" onSubmit={handleSubmit} noValidate>
@@ -104,7 +137,7 @@ export default function ForgotPassword() {
 
           <button type="submit" className="btn btn--primary btn--full btn--large" disabled={submitting}>
             {submitting ? <LoaderCircle className="spin" size={19} aria-hidden="true" /> : null}
-            {submitting ? 'Sending…' : 'Send reset link'}
+            {submitting ? 'Sending…' : 'Send code'}
             {!submitting ? <ArrowRight size={18} aria-hidden="true" /> : null}
           </button>
         </form>
