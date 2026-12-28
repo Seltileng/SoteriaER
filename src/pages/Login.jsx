@@ -18,22 +18,18 @@ import Logo from '../components/Logo';
 import Call112 from '../components/Call112';
 import { useAuth } from '../context/AuthContext';
 import { DEMO_MODE } from '../lib/config';
-import { SUPABASE_CONFIGURED } from '../lib/supabase';
+import {
+  SUPABASE_CONFIGURED,
+  peekAuthRedirect,
+  safeInternalRedirect,
+} from '../lib/supabase';
 
-function safeRedirect(from) {
-  if (
-    typeof from === 'string' &&
-    from.startsWith('/') &&
-    !from.startsWith('//') &&
-    !from.startsWith('/login')
-  ) {
-    return from;
-  }
-  return '/staff';
+function defaultForRole(role) {
+  return role === 'user' ? '/profile' : '/staff';
 }
 
 export default function Login() {
-  const { isAuthenticated, signIn, demoAccounts } = useAuth();
+  const { isAuthenticated, role, signIn, demoAccounts } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -42,8 +38,14 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const pageMessage = new URLSearchParams(location.search).get('message') || '';
 
-  const redirectTo = safeRedirect(location.state?.from);
+  // "Return to where they were": route state first, then the value stored
+  // before an auth round-trip, then a sensible home for the account's role.
+  const redirectTo =
+    safeInternalRedirect(location.state?.from, null) ||
+    peekAuthRedirect() ||
+    defaultForRole(role);
 
   if (isAuthenticated) {
     return <Navigate to={redirectTo} replace />;
@@ -68,8 +70,12 @@ export default function Login() {
     setSubmitting(true);
     setError('');
     try {
-      await signIn(cleanEmail, password);
-      navigate(redirectTo, { replace: true });
+      const signedIn = await signIn(cleanEmail, password);
+      const target =
+        safeInternalRedirect(location.state?.from, null) ||
+        peekAuthRedirect() ||
+        defaultForRole(signedIn?.user?.role || role);
+      navigate(target, { replace: true });
     } catch (signInError) {
       setError(
         signInError?.message || 'Sign in failed. Check your details and try again.',
@@ -141,13 +147,20 @@ export default function Login() {
 
             <div className="login-card">
               <div className="login-card__head">
-                <p className="eyebrow">Staff access</p>
-                <h2>Sign in to your hospital dashboard</h2>
+                <p className="eyebrow">Log in</p>
+                <h2>Log in to SoteriaER</h2>
                 <p>
-                  Use the account provided by your hospital or SoteriaER
-                  administrator.
+                  Use your email and password. New here? Create an account below
+                  and confirm your email to activate it.
                 </p>
               </div>
+
+              {pageMessage ? (
+                <p className="form-success" role="status">
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                  <span>{pageMessage}</span>
+                </p>
+              ) : null}
 
               {!DEMO_MODE && !SUPABASE_CONFIGURED ? (
                 <div className="callout callout--danger" role="alert">
@@ -213,10 +226,27 @@ export default function Login() {
                   </div>
                 </div>
 
+                <div className="auth-links">
+                  <Link to="/forgot-password" state={{ from: redirectTo }}>
+                    Forgot password?
+                  </Link>
+                  <Link to="/signup" state={{ from: redirectTo }}>
+                    Create account
+                  </Link>
+                </div>
+
                 {error ? (
                   <p className="form-error" role="alert">
                     <AlertTriangle size={16} aria-hidden="true" />
                     <span>{error}</span>
+                  </p>
+                ) : null}
+
+                {error && error.toLowerCase().includes('confirm your email') ? (
+                  <p>
+                    <Link to={`/check-email?email=${encodeURIComponent(email.trim())}`} state={{ from: redirectTo }}>
+                      Resend the confirmation email
+                    </Link>
                   </p>
                 ) : null}
 
@@ -277,8 +307,9 @@ export default function Login() {
             </div>
 
             <p className="login-help">
-              Trouble signing in? Contact your SoteriaER administrator. Access is
-              only for authorised hospital staff.
+              Trouble signing in? Use &ldquo;Forgot password&rdquo; above, or contact
+              your SoteriaER administrator. Staff and admin roles are assigned by
+              an administrator only.
             </p>
           </div>
         </main>
