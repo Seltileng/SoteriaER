@@ -1,10 +1,16 @@
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
 
 import { createApp } from './app.js';
 import { createSupabaseRepository } from './supabaseRepo.js';
 
-dotenv.config();
+// Load server/.env regardless of the directory the process was started from.
+dotenv.config({
+  path: join(fileURLToPath(new URL('.', import.meta.url)), '..', '.env'),
+});
 
 const url = process.env.SUPABASE_URL?.trim();
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
@@ -26,7 +32,15 @@ const repository = createSupabaseRepository(supabase);
 
 async function verifyToken(token) {
   const { data, error } = await supabase.auth.getUser(token);
-  if (error || !data?.user) throw new Error('Invalid token.');
+  if (error || !data?.user) {
+    // Network/upstream failure (no HTTP status) -> 503, bad token -> 401.
+    if (!error?.status || error.status >= 500) {
+      const err = new Error('Could not verify your session. Please try again shortly.');
+      err.status = 503;
+      throw err;
+    }
+    throw new Error('Invalid token.');
+  }
   return data.user;
 }
 
