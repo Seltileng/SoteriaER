@@ -4,6 +4,7 @@
    ========================================================================== */
 
 :root {
+  color-scheme: light;
   --font: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, -apple-system,
     'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 
@@ -58,8 +59,9 @@
   --focus: #1f73d8;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
     --ink: #f5f3ec;
     --ink-soft: #e6e2d4;
     --muted: #c9cfc4;
@@ -84,54 +86,20 @@
     --amber-line: #6b4d1c;
     --focus: #d8f26b;
   }
-
-  .btn--primary,
-  .btn--dark,
-  .btn--locate {
+:root[data-theme='dark'] .btn--primary, :root[data-theme='dark'] .btn--dark, :root[data-theme='dark'] .btn--locate {
     background: var(--ink);
     color: var(--paper);
   }
 
-  .btn--primary:hover:not(:disabled),
-  .btn--dark:hover:not(:disabled),
-  .btn--locate:hover:not(:disabled) {
+  :root[data-theme='dark'] .btn--primary:hover:not(:disabled), :root[data-theme='dark'] .btn--dark:hover:not(:disabled), :root[data-theme='dark'] .btn--locate:hover:not(:disabled) {
     background: var(--muted-light);
     color: var(--paper);
   }
 
-  .btn--outline,
-  .site-header--light .site-header__login,
-  .select-wrap select,
-  .safety-card,
-  .hospital-card,
-  .state-panel,
-  .top-change,
-  .freshness-banner,
-  .summary-chip,
-  .view-toggle button.is-active,
-  .btn--refresh,
-  .btn--danger-ghost,
-  .callout--warning,
-  .callout--sample,
-  .demo-banner--light,
-  .sample-chip,
-  .map-sample-flag,
-  .map-tile-warning,
-  .map-popup__details,
-  .field select,
-  .field input,
-  .field textarea,
-  .login-card,
-  .panel,
-  .stat-card,
-  .search-field input,
-  .skeleton-card,
-  .quick-chip,
-  .form-toggle-row {
+  :root[data-theme='dark'] .btn--outline, :root[data-theme='dark'] .site-header--light .site-header__login, :root[data-theme='dark'] .select-wrap select, :root[data-theme='dark'] .safety-card, :root[data-theme='dark'] .hospital-card, :root[data-theme='dark'] .state-panel, :root[data-theme='dark'] .top-change, :root[data-theme='dark'] .freshness-banner, :root[data-theme='dark'] .summary-chip, :root[data-theme='dark'] .view-toggle button.is-active, :root[data-theme='dark'] .btn--refresh, :root[data-theme='dark'] .btn--danger-ghost, :root[data-theme='dark'] .callout--warning, :root[data-theme='dark'] .callout--sample, :root[data-theme='dark'] .demo-banner--light, :root[data-theme='dark'] .sample-chip, :root[data-theme='dark'] .map-sample-flag, :root[data-theme='dark'] .map-tile-warning, :root[data-theme='dark'] .map-popup__details, :root[data-theme='dark'] .field select, :root[data-theme='dark'] .field input, :root[data-theme='dark'] .field textarea, :root[data-theme='dark'] .login-card, :root[data-theme='dark'] .panel, :root[data-theme='dark'] .stat-card, :root[data-theme='dark'] .search-field input, :root[data-theme='dark'] .skeleton-card, :root[data-theme='dark'] .quick-chip, :root[data-theme='dark'] .form-toggle-row {
     background: var(--surface);
     color: var(--ink);
   }
-}
 
 /* --------------------------------------------------------------------------
    Reset & base
@@ -743,6 +711,43 @@ code {
   border-color: #a9b9af;
   background: #fff;
   color: var(--ink);
+}
+
+/* Light/dark toggle (label hides on narrow screens; icon + name remain) */
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.theme-toggle:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+@media (max-width: 560px) {
+  .theme-toggle {
+    padding: 0 11px;
+  }
+
+  .theme-toggle__text {
+    display: none;
+  }
 }
 
 .call112 {

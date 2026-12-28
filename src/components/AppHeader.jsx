@@ -7,6 +7,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import Logo from './Logo';
+import ThemeToggle from './ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 
 export default function AppHeader() {
@@ -52,6 +53,7 @@ export default function AppHeader() {
         </nav>
 
         <div className="app-header__account">
+          <ThemeToggle />
           <span className="app-header__email" title={user?.email || ''}>
             {user?.email || 'Signed in'}
           </span>

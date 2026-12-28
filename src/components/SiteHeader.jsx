@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import Logo from './Logo';
+import ThemeToggle from './ThemeToggle';
 
 export default function SiteHeader({ theme = 'dark' }) {
   return (
@@ -8,10 +9,13 @@ export default function SiteHeader({ theme = 'dark' }) {
       <div className="container site-header__inner">
         <Logo />
         <nav className="site-header__nav" aria-label="Primary">
-          <Link className="site-header__login" to="/login">
-            <span>Staff login</span>
-            <ArrowRight size={15} strokeWidth={2.2} aria-hidden="true" />
-          </Link>
+          <div className="site-header__actions">
+            <ThemeToggle />
+            <Link className="site-header__login" to="/login">
+              <span>Staff login</span>
+              <ArrowRight size={15} strokeWidth={2.2} aria-hidden="true" />
+            </Link>
+          </div>
         </nav>
       </div>
     </header>
