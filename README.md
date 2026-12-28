@@ -134,6 +134,16 @@ The client normalises both camelCase (`updatedAt`, `distanceKm`) and snake_case 
 
 ---
 
+## Backend API (`server/`)
+
+The live backend lives in [`server/`](server/README.md): Node.js/Express +
+Supabase (PostgreSQL + Auth), with SQL in [`supabase/schema.sql`](supabase/schema.sql)
+(tables, RLS, fictional seed in `supabase/seed.sql`). Quick start: run the SQL
+in the Supabase SQL Editor, link staff/admin `profiles`, copy
+`server/.env.example` to `server/.env` (the service-role key stays on the
+server only), then `npm --prefix server install && npm run api`. Details,
+endpoint table and smoke tests are in [`server/README.md`](server/README.md).
+
 ## Supabase Auth setup (live mode)
 
 1. Create a Supabase project and enable the Email provider.
