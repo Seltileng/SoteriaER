@@ -18,7 +18,9 @@ export function createRequireAuth({ repository, verifyToken }) {
     try {
       const result = await verifyToken(token.trim());
       user = result?.user ?? result;
-    } catch {
+    } catch (err) {
+      // Upstream/network failures are not the caller's fault: surface as 503.
+      if (err?.status) throw err;
       throw new HttpError(401, 'Your session is invalid or has expired.');
     }
     if (!user?.id) throw new HttpError(401, 'Your session is invalid or has expired.');

@@ -189,5 +189,5 @@ src/
 ## Known limitations
 
 - The sample backend is per-browser (`localStorage`); changes do not sync between devices. Cross-tab updates work in the same browser via `storage` events and the sample refresh event.
-- Live mode is wired to the documented contract above but has not been exercised against a real backend from this repository.
+- Live mode is wired to the documented contract above; the backend in `server/` has been provisioned against a real Supabase project (schema, seed, RLS and the public/alert endpoints verified live), but no real staff/admin accounts have been created in it yet.
 - Directions open Google Maps in a new tab, which needs a connection.

@@ -8,7 +8,8 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
-    "test": "node --test"
+    "test": "node --test",
+    "provision": "node scripts/provision.mjs"
   },
   "engines": {
     "node": ">=18.17"

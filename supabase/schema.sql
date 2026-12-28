@@ -69,6 +69,14 @@ create table if not exists public.alerts (
 create index if not exists alerts_hospital_created_idx
   on public.alerts (hospital_id, created_at desc);
 
+-- Table privileges (RLS below then restricts which rows each role can touch).
+-- Tables created over the Management API do not get these automatically.
+grant select on public.hospitals to anon, authenticated;
+grant update on public.hospitals to authenticated;
+grant select on public.profiles to authenticated;
+grant select on public.alerts to authenticated;
+grant all on all tables in schema public to service_role;
+
 -- -------------------------------------------------------- Row Level Security
 alter table public.hospitals enable row level security;
 alter table public.profiles  enable row level security;

@@ -39,6 +39,16 @@ on conflict (user_id) do update
   set role = excluded.role, hospital_id = null;
 ```
 
+### Or provision everything with your access token
+
+If `SUPABASE_ACCESS_TOKEN` (personal access token) is in the repo-root `.env`
+or `server/.env`, this applies both SQL files via the Supabase Management API
+and generates `server/.env` (URL + service-role key) for you. Idempotent:
+
+```bash
+npm run provision            # add -- --ref=<project-ref> if you have several projects
+```
+
 ## 3. Configure and run the API
 
 ```bash
