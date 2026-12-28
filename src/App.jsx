@@ -4,6 +4,7 @@ import PublicLayout from './components/PublicLayout';
 import FullPageLoader from './components/LoadingStates';
 import Home from './pages/Home';
 import NotFound from './pages/NotFound';
+import Privacy from './pages/Privacy';
 
 // Everything behind staff login — including AuthProvider and Supabase — is
 // split into lazy chunks so the public search stays light on slow networks.
@@ -25,6 +26,7 @@ export default function App() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<Home />} />
+        <Route path="/privacy" element={<Privacy />} />
         <Route path="*" element={<NotFound />} />
       </Route>
       {/* Layout route: AuthProvider + auth gate live inside the lazy StaffArea. */}

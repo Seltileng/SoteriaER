@@ -11,5 +11,9 @@ export const SUPABASE_ANON_KEY = (import.meta.env.VITE_SUPABASE_ANON_KEY || '').
  */
 export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true' || !API_URL;
 
+/** Local emergency number. Change here and every call button follows. */
+export const EMERGENCY_NUMBER = '112';
+export const EMERGENCY_HREF = `tel:${EMERGENCY_NUMBER}`;
+
 export const REFRESH_INTERVAL_MS = 15_000;
 export const STALE_AFTER_MINUTES = 90;
