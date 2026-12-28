@@ -1,0 +1,38 @@
+import { lazy, Suspense } from 'react';
+import { Route, Routes } from 'react-router-dom';
+import PublicLayout from './components/PublicLayout';
+import FullPageLoader from './components/LoadingStates';
+import Home from './pages/Home';
+import NotFound from './pages/NotFound';
+
+// Everything behind staff login — including AuthProvider and Supabase — is
+// split into lazy chunks so the public search stays light on slow networks.
+const StaffArea = lazy(() => import('./StaffArea'));
+const Login = lazy(() => import('./pages/Login'));
+const StaffDashboard = lazy(() => import('./pages/StaffDashboard'));
+const Admin = lazy(() => import('./pages/Admin'));
+
+function StaffAreaBoundary() {
+  return (
+    <Suspense fallback={<FullPageLoader label="Loading staff area…" />}>
+      <StaffArea />
+    </Suspense>
+  );
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<PublicLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+      {/* Layout route: AuthProvider + auth gate live inside the lazy StaffArea. */}
+      <Route element={<StaffAreaBoundary />}>
+        <Route path="/login" element={<Login />} />
+        <Route path="/staff" element={<StaffDashboard />} />
+        <Route path="/admin" element={<Admin />} />
+      </Route>
+    </Routes>
+  );
+}
