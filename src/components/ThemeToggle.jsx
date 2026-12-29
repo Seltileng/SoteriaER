@@ -1,43 +1,18 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 
 export const THEME_STORAGE_KEY = 'soteriaer-theme';
 
-function systemTheme() {
-  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-}
-
 function currentTheme() {
-  const attr = document.documentElement.dataset.theme;
-  return attr === 'dark' || attr === 'light' ? attr : systemTheme();
+  return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
 }
 
 /**
- * Light/dark toggle. Defaults to the system setting (resolved before
- * first paint in index.html), remembers the user's choice, and follows
- * system changes only until a choice is made.
+ * Light/dark toggle. Light is the default (resolved before first paint in
+ * index.html), and the user's choice is remembered in localStorage.
  */
 export default function ThemeToggle() {
   const [theme, setTheme] = useState(currentTheme);
-
-  useEffect(() => {
-    let stored = null;
-    try {
-      stored = localStorage.getItem(THEME_STORAGE_KEY);
-    } catch {
-      stored = null;
-    }
-    if (stored === 'light' || stored === 'dark') return undefined;
-
-    const query = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = (event) => {
-      const next = event.matches ? 'dark' : 'light';
-      document.documentElement.dataset.theme = next;
-      setTheme(next);
-    };
-    query.addEventListener('change', onChange);
-    return () => query.removeEventListener('change', onChange);
-  }, []);
 
   const toggle = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
