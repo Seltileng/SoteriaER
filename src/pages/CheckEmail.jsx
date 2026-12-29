@@ -4,9 +4,10 @@ import AuthLayout from '../components/AuthLayout';
 import EmailCodeForm from '../components/EmailCodeForm';
 import { useAuth } from '../context/AuthContext';
 import { EMAIL_OTP_EXPIRY_MINUTES, EMAIL_OTP_LENGTH } from '../lib/auth';
+import { dashboardPathFor } from '../lib/roles';
 
 function defaultForRole(role) {
-  return role === 'user' ? '/profile' : '/staff';
+  return dashboardPathFor(role);
 }
 
 export default function CheckEmail() {

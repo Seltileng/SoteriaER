@@ -18,6 +18,10 @@ const AuthCallback = lazy(() => import('./pages/AuthCallback'));
 const Profile = lazy(() => import('./pages/Profile'));
 const StaffDashboard = lazy(() => import('./pages/StaffDashboard'));
 const Admin = lazy(() => import('./pages/Admin'));
+const AdminPlatform = lazy(() => import('./pages/AdminPlatform'));
+const PatientDashboard = lazy(() => import('./pages/PatientDashboard'));
+const DoctorDashboard = lazy(() => import('./pages/DoctorDashboard'));
+const HospitalDashboard = lazy(() => import('./pages/HospitalDashboard'));
 
 function StaffAreaBoundary() {
   return (
@@ -46,6 +50,10 @@ export default function App() {
         <Route path="/profile" element={<Profile />} />
         <Route path="/staff" element={<StaffDashboard />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/admin/platform" element={<AdminPlatform />} />
+        <Route path="/patient" element={<PatientDashboard />} />
+        <Route path="/doctor" element={<DoctorDashboard />} />
+        <Route path="/hospital" element={<HospitalDashboard />} />
       </Route>
     </Routes>
   );

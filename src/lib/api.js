@@ -35,7 +35,7 @@ function extractErrorMessage(payload) {
   return '';
 }
 
-async function request(path, { method = 'GET', body, token, signal } = {}) {
+export async function apiRequest(path, { method = 'GET', body, token, signal } = {}) {
   if (!API_URL) {
     throw new ApiError(
       'SoteriaER is not configured to reach the hospital service. Set VITE_API_URL and reload.',
@@ -102,26 +102,26 @@ export async function fetchHospitals({ lat, lng, signal } = {}) {
   if (Number.isFinite(lat)) query.set('lat', String(lat));
   if (Number.isFinite(lng)) query.set('lng', String(lng));
   const suffix = query.toString() ? `?${query.toString()}` : '';
-  const data = await request(`/api/hospitals${suffix}`, { signal });
+  const data = await apiRequest(`/api/hospitals${suffix}`, { signal });
   // Public results are verified-only; filter defensively in case an upstream
   // response ever includes an unverified row.
   return normalizeHospitals(data).filter((hospital) => hospital.verified);
 }
 
 export async function sendAlert({ hospitalId, note }) {
-  return request('/api/alerts', {
+  return apiRequest('/api/alerts', {
     method: 'POST',
     body: { hospitalId, note },
   });
 }
 
 export async function getStaffHospital(token) {
-  const data = await request('/api/staff/hospital', { token: requireToken(token) });
+  const data = await apiRequest('/api/staff/hospital', { token: requireToken(token) });
   return normalizeHospital(unwrapHospital(data));
 }
 
 export async function updateStaffHospital(token, patch) {
-  return request('/api/staff/hospital', {
+  return apiRequest('/api/staff/hospital', {
     method: 'PATCH',
     token: requireToken(token),
     body: patch,
@@ -129,12 +129,12 @@ export async function updateStaffHospital(token, patch) {
 }
 
 export async function getStaffAlerts(token) {
-  const data = await request('/api/staff/alerts', { token: requireToken(token) });
+  const data = await apiRequest('/api/staff/alerts', { token: requireToken(token) });
   return normalizeAlerts(data);
 }
 
 export async function createAdminHospital(token, payload) {
-  const data = await request('/api/admin/hospitals', {
+  const data = await apiRequest('/api/admin/hospitals', {
     method: 'POST',
     token: requireToken(token),
     body: payload,
@@ -144,7 +144,7 @@ export async function createAdminHospital(token, payload) {
 }
 
 export async function updateAdminHospital(token, id, patch) {
-  return request(`/api/admin/hospitals/${encodeURIComponent(id)}`, {
+  return apiRequest(`/api/admin/hospitals/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     token: requireToken(token),
     body: patch,
@@ -152,7 +152,7 @@ export async function updateAdminHospital(token, id, patch) {
 }
 
 export async function deleteAdminHospital(token, id) {
-  return request(`/api/admin/hospitals/${encodeURIComponent(id)}`, {
+  return apiRequest(`/api/admin/hospitals/${encodeURIComponent(id)}`, {
     method: 'DELETE',
     token: requireToken(token),
   });
@@ -160,7 +160,7 @@ export async function deleteAdminHospital(token, id) {
 
 /** Admin list includes unverified listings so they can be reviewed and verified. */
 export async function fetchAdminHospitals(token, signal) {
-  const data = await request('/api/admin/hospitals', {
+  const data = await apiRequest('/api/admin/hospitals', {
     token: requireToken(token),
     signal,
   });

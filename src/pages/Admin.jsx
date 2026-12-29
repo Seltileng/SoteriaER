@@ -18,6 +18,7 @@ import {
   Wind,
   X,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import AppHeader from '../components/AppHeader';
 import Modal from '../components/Modal';
 import AddHospitalModal from '../components/AddHospitalModal';
@@ -280,6 +281,10 @@ export default function Admin() {
             </p>
           </div>
           <div className="page-heading__actions">
+            <Link to="/admin/platform" className="btn btn--outline">
+              <ShieldAlert size={16} aria-hidden="true" />
+              Doctors, causes & reports
+            </Link>
             <button
               type="button"
               className="btn btn--outline"

@@ -19,6 +19,7 @@ import Logo from '../components/Logo';
 import Call112 from '../components/Call112';
 import EmailCodeForm from '../components/EmailCodeForm';
 import { useAuth } from '../context/AuthContext';
+import { LOGIN_TYPES, dashboardPathFor, roleLabel, rolesForLoginType } from '../lib/roles';
 import { codeCooldownKey, startCodeCooldown } from '../lib/otp';
 import { EMAIL_OTP_EXPIRY_MINUTES, EMAIL_OTP_LENGTH } from '../lib/auth';
 import {
@@ -28,11 +29,11 @@ import {
 } from '../lib/supabase';
 
 function defaultForRole(role) {
-  return role === 'user' ? '/profile' : '/staff';
+  return dashboardPathFor(role);
 }
 
 export default function Login() {
-  const { isAuthenticated, role, signIn, sendEmailCode, verifyEmailCode } = useAuth();
+  const { isAuthenticated, role, signIn, signOut, sendEmailCode, verifyEmailCode } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -48,7 +49,21 @@ export default function Login() {
   const [codeSending, setCodeSending] = useState(false);
   const [codeNotice, setCodeNotice] = useState('');
 
-  const pageMessage = new URLSearchParams(location.search).get('message') || '';
+  const searchParams = new URLSearchParams(location.search);
+  const pageMessage = searchParams.get('message') || '';
+  const loginType =
+    LOGIN_TYPES.find((type) => type.id === (searchParams.get('type') || 'staff')) || LOGIN_TYPES[LOGIN_TYPES.length - 1];
+  const expectedRoles = rolesForLoginType(loginType.id);
+
+  function assertAccountType(account) {
+    const actualRole = account?.user?.role || role;
+    if (location.state?.from) return;
+    if (!expectedRoles.includes(actualRole)) {
+      throw new Error(
+        `This account is registered as ${roleLabel(actualRole)}. Choose the ${roleLabel(actualRole)} sign-in option.`,
+      );
+    }
+  }
 
   // "Return to where they were": route state first, then the value stored
   // before an auth round-trip, then a sensible home for the account's role.
@@ -86,6 +101,12 @@ export default function Login() {
     setError('');
     try {
       const signedIn = await signIn(cleanEmail, password);
+      try {
+        assertAccountType(signedIn);
+      } catch (typeError) {
+        await signOut();
+        throw typeError;
+      }
       navigate(targetFor(signedIn?.user?.role), { replace: true });
     } catch (signInError) {
       setError(
@@ -123,6 +144,13 @@ export default function Login() {
 
   const handleVerifyCode = async (code) => {
     const signedIn = await verifyEmailCode(codeEmail, code, 'email');
+    try {
+      assertAccountType(signedIn);
+    } catch (typeError) {
+      await signOut();
+      setError(typeError.message);
+      return;
+    }
     navigate(targetFor(signedIn?.user?.role), { replace: true });
   };
 
@@ -134,12 +162,12 @@ export default function Login() {
           <div className="login-story__inner">
             <Logo />
             <div className="login-story__copy">
-              <p className="login-story__eyebrow">For hospital staff</p>
-              <h1>The next few minutes matter. Keep the status right.</h1>
+              <p className="login-story__eyebrow">{loginType.eyebrow}</p>
+              <h1>{loginType.title}</h1>
               <p className="login-story__lead">
-                Update emergency intake and capacity in seconds. See alerts from
-                people who may be on the way to your hospital.
+                {loginType.description}
               </p>
+              {loginType.id === 'staff' ? (
               <ul className="login-story__list">
                 <li>
                   <span aria-hidden="true">
@@ -169,6 +197,7 @@ export default function Login() {
                   </div>
                 </li>
               </ul>
+              ) : null}
             </div>
             <div className="login-story__note">
               <Info size={17} aria-hidden="true" />
@@ -189,12 +218,29 @@ export default function Login() {
 
             <div className="login-card">
               <div className="login-card__head">
-                <p className="eyebrow">Log in</p>
-                <h2>Log in to SoteriaER</h2>
+                <p className="eyebrow">Log in · {loginType.label}</p>
+                <h2>
+                  {loginType.id === 'staff'
+                    ? 'Log in to SoteriaER'
+                    : `Log in as a ${loginType.label.toLowerCase()}`}
+                </h2>
                 <p>
                   Use your password or a one-time email code. New here? Create an
-                  account below and confirm your email to activate it.
+                  account and confirm your email to activate it.
                 </p>
+              </div>
+
+              <div className="account-type-grid" role="group" aria-label="Account type">
+                {LOGIN_TYPES.map((type) => (
+                  <Link
+                    key={type.id}
+                    to={`/login?type=${type.id}`}
+                    className={`account-type${loginType.id === type.id ? ' is-active' : ''}`}
+                    aria-current={loginType.id === type.id ? 'page' : undefined}
+                  >
+                    <span>{type.label}</span>
+                  </Link>
+                ))}
               </div>
 
               <div className="auth-tabs" role="tablist" aria-label="Sign-in method">
@@ -235,7 +281,7 @@ export default function Login() {
                 <div className="callout callout--danger" role="alert">
                   <AlertTriangle size={18} aria-hidden="true" />
                   <p>
-                    Staff login is not configured. Add{' '}
+                    Sign-in is not configured. Add{' '}
                     <code>VITE_SUPABASE_URL</code> and{' '}
                     <code>VITE_SUPABASE_ANON_KEY</code> to enable it.
                   </p>
@@ -246,7 +292,7 @@ export default function Login() {
                 <div role="tabpanel" id="panel-password" aria-labelledby="tab-password">
                   <form className="form-stack" onSubmit={handleSubmit} noValidate>
                     <div className="field">
-                      <label htmlFor="login-email">Work email</label>
+                      <label htmlFor="login-email">Email</label>
                       <div className="input-with-icon">
                         <UserRound size={18} aria-hidden="true" />
                         <input
@@ -257,7 +303,7 @@ export default function Login() {
                           autoComplete="email"
                           autoCapitalize="none"
                           spellCheck="false"
-                          placeholder="you@hospital.org"
+                          placeholder={loginType.id === 'staff' ? 'you@hospital.org' : 'you@example.com'}
                           value={email}
                           onChange={(event) => setEmail(event.target.value)}
                           disabled={submitting}
@@ -301,7 +347,7 @@ export default function Login() {
                       <Link to="/forgot-password" state={{ from: redirectTo }}>
                         Forgot password?
                       </Link>
-                      <Link to="/signup" state={{ from: redirectTo }}>
+                      <Link to={`/signup?type=${loginType.id === 'staff' ? 'hospital' : loginType.id}`} state={{ from: redirectTo }}>
                         Create account
                       </Link>
                     </div>
@@ -344,7 +390,7 @@ export default function Login() {
                         no password needed. Only existing accounts receive a code.
                       </p>
                       <div className="field">
-                        <label htmlFor="code-login-email">Work email</label>
+                        <label htmlFor="code-login-email">Email</label>
                         <div className="input-with-icon">
                           <UserRound size={18} aria-hidden="true" />
                           <input
@@ -355,7 +401,7 @@ export default function Login() {
                             autoComplete="email"
                             autoCapitalize="none"
                             spellCheck="false"
-                            placeholder="you@hospital.org"
+                            placeholder={loginType.id === 'staff' ? 'you@hospital.org' : 'you@example.com'}
                             value={email}
                             onChange={(event) => setEmail(event.target.value)}
                             disabled={codeSending}
@@ -385,7 +431,7 @@ export default function Login() {
                         <Link to="/forgot-password" state={{ from: redirectTo }}>
                           Forgot password?
                         </Link>
-                        <Link to="/signup" state={{ from: redirectTo }}>
+                        <Link to={`/signup?type=${loginType.id === 'staff' ? 'hospital' : loginType.id}`} state={{ from: redirectTo }}>
                           Create account
                         </Link>
                       </div>

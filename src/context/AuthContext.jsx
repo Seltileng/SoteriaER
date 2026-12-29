@@ -6,6 +6,7 @@ import {
   supabase,
 } from '../lib/supabase';
 import { EMAIL_OTP_LENGTH, authErrorMessage, otpErrorMessage } from '../lib/auth';
+import { recordConsent } from '../lib/platformApi';
 
 const AuthContext = createContext(null);
 
@@ -53,7 +54,7 @@ export function AuthProvider({ children }) {
     try {
       const { data } = await supabase
         .from('profiles')
-        .select('user_id, role, full_name, phone, hospital_id')
+        .select('*')
         .eq('user_id', userId)
         .maybeSingle();
       return data || null;
@@ -109,7 +110,7 @@ export function AuthProvider({ children }) {
     };
   }, [applySupabaseSession]);
 
-  const signUp = useCallback(async ({ fullName, email, password }) => {
+  const signUp = useCallback(async ({ fullName, email, password, accountType = 'patient', inviteToken = '', consentVersion = '2026-12-29' }) => {
     const cleanEmail = String(email || '').trim().toLowerCase();
     const cleanName = String(fullName || '').trim();
     const client = requireSupabase();
@@ -119,7 +120,12 @@ export function AuthProvider({ children }) {
         email: cleanEmail,
         password,
         options: {
-          data: { full_name: cleanName },
+          data: {
+            full_name: cleanName,
+            account_type: accountType || 'patient',
+            invite_token: inviteToken || '',
+            consent_version: consentVersion || '2026-12-29',
+          },
           emailRedirectTo: authRedirectUrl('/auth/callback'),
         },
       });
@@ -129,11 +135,21 @@ export function AuthProvider({ children }) {
     if (result.error) throw new Error(authErrorMessage(result.error, 'Sign-up failed. Please try again.'));
     // With email confirmation on, session is null and the user must confirm first.
     if (result.data.session) {
+      const createdProfile = await fetchProfile(result.data.session.user?.id);
       await applySupabaseSession(result.data.session);
-      return { needsConfirmation: false };
+      try {
+        await recordConsent(result.data.session.access_token, consentVersion || '2026-12-29');
+      } catch {
+        // Consent metadata is also stored on the auth user by the sign-up trigger.
+      }
+      return {
+        needsConfirmation: false,
+        session: result.data.session,
+        role: createdProfile?.role || accountType,
+      };
     }
     return { needsConfirmation: true };
-  }, [applySupabaseSession]);
+  }, [applySupabaseSession, fetchProfile]);
 
   const resendConfirmation = useCallback(async (email) => {
     const cleanEmail = String(email || '').trim().toLowerCase();
@@ -198,6 +214,14 @@ export function AuthProvider({ children }) {
     }
     const profile = await fetchProfile(result.data.session?.user?.id);
     const mapped = mapSupabaseSession(result.data.session, profile);
+    const consentVersion = result.data.session?.user?.user_metadata?.consent_version;
+    if (consentVersion) {
+      try {
+        await recordConsent(result.data.session.access_token, consentVersion);
+      } catch {
+        // Non-blocking: the sign-up trigger also stores consent metadata.
+      }
+    }
     setIsRecovery(false);
     setSession(mapped);
     return mapped;
@@ -271,7 +295,7 @@ export function AuthProvider({ children }) {
       .from('profiles')
       .update({ full_name: cleanName || null, phone: cleanPhone })
       .eq('user_id', userId)
-      .select('user_id, role, full_name, phone, hospital_id')
+      .select('*')
       .maybeSingle();
     if (error) throw new Error(authErrorMessage(error, "Your profile couldn't be saved. Please try again."));
     if (data) setSession((prev) => (prev ? mapSupabaseSession(prev, data) : prev));

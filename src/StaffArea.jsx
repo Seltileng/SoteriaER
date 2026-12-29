@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import FullPageLoader from './components/LoadingStates';
 import AppHeader from './components/AppHeader';
 import { rememberAuthRedirect } from './lib/supabase';
+import { isRoleAllowed } from './lib/roles';
 
 const PUBLIC_AUTH_PATHS = [
   '/login',
@@ -17,9 +18,20 @@ const PUBLIC_AUTH_PATHS = [
 
 /** Required roles per protected path. /profile: any signed-in user. */
 function requiredRoles(pathname) {
-  if (pathname === '/admin') return ['admin'];
-  if (pathname === '/staff') return ['staff', 'admin'];
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return ['admin'];
+  if (pathname === '/staff' || pathname.startsWith('/staff/')) return ['staff', 'hospital', 'admin'];
+  if (pathname === '/hospital' || pathname.startsWith('/hospital/')) return ['hospital', 'staff'];
+  if (pathname === '/doctor' || pathname.startsWith('/doctor/')) return ['doctor'];
+  if (pathname === '/patient' || pathname.startsWith('/patient/')) return ['user', 'patient'];
   return null; // any authenticated role (including "user")
+}
+
+function requiredAreaLabel(allowed) {
+  if (allowed.includes('admin')) return 'platform administrators';
+  if (allowed.includes('doctor')) return 'verified doctors';
+  if (allowed.includes('hospital')) return 'hospital accounts';
+  if (allowed.includes('staff')) return 'hospital staff';
+  return 'patients';
 }
 
 function Forbidden({ allowed }) {
@@ -33,9 +45,8 @@ function Forbidden({ allowed }) {
           </span>
           <h1>You don&apos;t have access to this page</h1>
           <p>
-            This area is for {allowed === 'admin' ? 'administrators' : 'hospital staff'}.
-            New accounts start as &ldquo;user&rdquo; — ask an administrator if you need
-            a different role.
+            This area is for {requiredAreaLabel(allowed)}. Sign in with the account
+            that has access, or return to your own dashboard.
           </p>
           <div className="state-panel__actions">
             <Link className="btn btn--primary" to="/profile">Go to your profile</Link>
@@ -72,8 +83,8 @@ function StaffGate() {
 
   // Signed in.
   const required = requiredRoles(pathname);
-  if (required && !required.includes(role)) {
-    return <Forbidden allowed={required[0]} />;
+  if (required && !isRoleAllowed(role, required)) {
+    return <Forbidden allowed={required} />;
   }
 
   return <Outlet />;

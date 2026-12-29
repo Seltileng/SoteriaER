@@ -5,6 +5,7 @@ import AuthLayout from '../components/AuthLayout';
 import FullPageLoader from '../components/LoadingStates';
 import { useAuth } from '../context/AuthContext';
 import { consumeAuthRedirect, peekAuthRedirect, safeInternalRedirect } from '../lib/supabase';
+import { dashboardPathFor } from '../lib/roles';
 
 /**
  * Landing page for Supabase email links (confirmation + password reset).
@@ -23,7 +24,7 @@ export default function AuthCallback() {
     ? new URLSearchParams(window.location.hash.replace(/^#/, '')).get('error_description')
     : null;
 
-  const fallbackForRole = role === 'user' ? '/profile' : '/staff';
+  const fallbackForRole = dashboardPathFor(role);
 
   useEffect(() => {
     if (initializing || handledRef.current) return;

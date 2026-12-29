@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
   ArrowUpRight,
+  Building2,
   ChevronDown,
   LayoutDashboard,
   LogOut,
   ShieldCheck,
+  Stethoscope,
   UserRound,
 } from 'lucide-react';
+import { dashboardPathFor, roleLabel } from '../lib/roles';
 import Logo from './Logo';
 import ThemeToggle from './ThemeToggle';
 import { useAuth } from '../context/AuthContext';
@@ -52,7 +55,7 @@ export default function AppHeader() {
       <div className="container app-header__inner">
         <Logo />
 
-        <nav className="app-nav" aria-label="Staff navigation">
+        <nav className="app-nav" aria-label="Account navigation">
           {role === 'staff' || role === 'admin' ? (
             <NavLink
               to="/staff"
@@ -63,14 +66,62 @@ export default function AppHeader() {
               Dashboard
             </NavLink>
           ) : null}
-          {role === 'admin' ? (
+          {role === 'hospital' ? (
+            <>
+              <NavLink
+                to="/hospital"
+                end
+                className={({ isActive }) => `app-nav__link${isActive ? ' is-active' : ''}`}
+              >
+                <Building2 size={17} aria-hidden="true" />
+                Hospital
+              </NavLink>
+              <NavLink
+                to="/staff"
+                end
+                className={({ isActive }) => `app-nav__link${isActive ? ' is-active' : ''}`}
+              >
+                <LayoutDashboard size={17} aria-hidden="true" />
+                Emergency status
+              </NavLink>
+            </>
+          ) : null}
+          {role === 'doctor' ? (
             <NavLink
-              to="/admin"
+              to="/doctor"
               className={({ isActive }) => `app-nav__link${isActive ? ' is-active' : ''}`}
             >
-              <ShieldCheck size={17} aria-hidden="true" />
-              Admin
+              <Stethoscope size={17} aria-hidden="true" />
+              Doctor dashboard
             </NavLink>
+          ) : null}
+          {role === 'user' || role === 'patient' || !role ? (
+            <NavLink
+              to="/patient"
+              className={({ isActive }) => `app-nav__link${isActive ? ' is-active' : ''}`}
+            >
+              <LayoutDashboard size={17} aria-hidden="true" />
+              Find a doctor
+            </NavLink>
+          ) : null}
+          {role === 'admin' ? (
+            <>
+              <NavLink
+                to="/admin"
+                end
+                className={({ isActive }) => `app-nav__link${isActive ? ' is-active' : ''}`}
+              >
+                <ShieldCheck size={17} aria-hidden="true" />
+                Hospitals
+              </NavLink>
+              <NavLink
+                to="/admin/platform"
+                className={({ isActive }) => `app-nav__link${isActive ? ' is-active' : ''}`}
+              >
+                <ShieldCheck size={17} aria-hidden="true" />
+                Platform
+              </NavLink>
+            </>
           ) : null}
           <Link to="/" className="app-nav__link app-nav__link--public">
             Public site
@@ -96,7 +147,7 @@ export default function AppHeader() {
               <div className="account-menu__panel" role="menu" aria-label="Account menu">
                 <div className="account-menu__head">
                   <strong>{displayName}</strong>
-                  <span>{user?.email} · {role || 'user'}</span>
+                  <span>{user?.email} · {roleLabel(role)}</span>
                 </div>
                 <Link
                   to="/profile"
@@ -107,7 +158,18 @@ export default function AppHeader() {
                   <UserRound size={16} aria-hidden="true" />
                   Your profile
                 </Link>
-                {role === 'staff' || role === 'admin' ? (
+                {role !== 'user' && role !== 'patient' ? (
+                  <Link
+                    to={dashboardPathFor(role)}
+                    className="account-menu__item"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <LayoutDashboard size={16} aria-hidden="true" />
+                    {roleLabel(role)} dashboard
+                  </Link>
+                ) : null}
+                {role === 'hospital' || role === 'staff' || role === 'admin' ? (
                   <Link
                     to="/staff"
                     className="account-menu__item"
@@ -115,19 +177,30 @@ export default function AppHeader() {
                     onClick={() => setMenuOpen(false)}
                   >
                     <LayoutDashboard size={16} aria-hidden="true" />
-                    Staff dashboard
+                    Emergency status
                   </Link>
                 ) : null}
                 {role === 'admin' ? (
-                  <Link
-                    to="/admin"
-                    className="account-menu__item"
-                    role="menuitem"
-                    onClick={() => setMenuOpen(false)}
-                  >
-                    <ShieldCheck size={16} aria-hidden="true" />
-                    Admin
-                  </Link>
+                  <>
+                    <Link
+                      to="/admin"
+                      className="account-menu__item"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <ShieldCheck size={16} aria-hidden="true" />
+                      Hospital network
+                    </Link>
+                    <Link
+                      to="/admin/platform"
+                      className="account-menu__item"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      <ShieldCheck size={16} aria-hidden="true" />
+                      Platform admin
+                    </Link>
+                  </>
                 ) : null}
                 <button
                   type="button"

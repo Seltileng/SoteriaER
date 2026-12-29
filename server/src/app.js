@@ -4,6 +4,9 @@ import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 
 import { createRequireAuth, requireRole } from './auth.js';
+import { loadEncryptionKey } from './crypto.js';
+import { createPaystackProvider } from './payments.js';
+import { registerPlatformRoutes } from './platformRoutes.js';
 import {
   HttpError,
   asyncHandler,
@@ -34,6 +37,11 @@ export function createApp({
   frontendOrigin = 'http://localhost:5173',
   alertRateLimit = {},
   trustProxy = false,
+  encryptionKey = process.env.SOTERIA_ENCRYPTION_KEY,
+  paymentProvider = null,
+  paystackSecretKey = process.env.PAYSTACK_SECRET_KEY,
+  paymentCallbackUrl = '',
+  ngnPerUsd = Number(process.env.NGN_PER_USD) || 1600,
 } = {}) {
   if (!repository) throw new Error('createApp requires a repository.');
   if (!verifyToken) throw new Error('createApp requires verifyToken.');
@@ -58,11 +66,36 @@ export function createApp({
       },
     }),
   );
-  app.use(express.json({ limit: '16kb' }));
+  const verifyJson = (req, res, buf) => {
+    req.rawBody = buf;
+  };
+  const smallJson = express.json({ limit: '16kb', verify: verifyJson });
+  const largeJson = express.json({ limit: '7mb', verify: verifyJson });
+  app.use((req, res, next) => {
+    if (req.path === '/api/doctor/credentials') return largeJson(req, res, next);
+    return smallJson(req, res, next);
+  });
 
   const requireAuth = createRequireAuth({ repository, verifyToken });
-  const requireStaff = [requireAuth, requireRole('staff')];
+  const requireStaff = [requireAuth, requireRole('staff', 'hospital')];
   const requireAdmin = [requireAuth, requireRole('admin')];
+
+  async function logAdminAction(req, action, entityType, entityId, details = {}) {
+    if (typeof repository.createAuditLog !== 'function') return;
+    try {
+      await repository.createAuditLog({
+        actor_user_id: req.profile?.user_id,
+        actor_email: req.user?.email || req.profile?.email || '',
+        action,
+        entity_type: entityType,
+        entity_id: entityId == null ? null : String(entityId),
+        details,
+        created_at: new Date().toISOString(),
+      });
+    } catch {
+      console.error(`Audit log write failed for ${action}`);
+    }
+  }
 
   app.get('/health', (req, res) => res.json({ ok: true }));
 
@@ -161,6 +194,7 @@ export function createApp({
     asyncHandler(async (req, res) => {
       const payload = validateCreateHospital(req.body);
       const created = await repository.createHospital(payload);
+      await logAdminAction(req, 'hospital.created', 'hospital', created.id, { name: created.name, verified: Boolean(created.verified) });
       res.status(201).json(serializeHospital(created));
     }),
   );
@@ -173,6 +207,7 @@ export function createApp({
       const patch = validateUpdateHospital(req.body);
       const updated = await repository.updateHospital(id, patch);
       if (!updated) throw new HttpError(404, 'That hospital could not be found.');
+      await logAdminAction(req, patch.verified === true ? 'hospital.verified' : patch.verified === false ? 'hospital.unverified' : 'hospital.updated', 'hospital', id, patch);
       res.json(serializeHospital(updated));
     }),
   );
@@ -182,11 +217,35 @@ export function createApp({
     ...requireAdmin,
     asyncHandler(async (req, res) => {
       const id = validateHospitalId(req.params.id);
+      const existing = await repository.getHospitalById(id);
       const deleted = await repository.deleteHospital(id);
       if (!deleted) throw new HttpError(404, 'That hospital could not be found.');
+      await logAdminAction(req, 'hospital.deleted', 'hospital', id, { name: existing?.name || '' });
       res.status(204).end();
     }),
   );
+
+  const resolvedKey = Buffer.isBuffer(encryptionKey)
+    ? encryptionKey
+    : loadEncryptionKey(encryptionKey);
+  const resolvedProvider =
+    paymentProvider ||
+    (paystackSecretKey
+      ? createPaystackProvider({
+          secretKey: paystackSecretKey,
+          callbackUrl: paymentCallbackUrl || `${origins[0] || 'http://localhost:5173'}/patient`,
+        })
+      : null);
+
+  registerPlatformRoutes(app, {
+    repository,
+    requireAuth,
+    requireRole,
+    encryptionKey: resolvedKey,
+    paymentProvider: resolvedProvider,
+    ngnPerUsd,
+    frontendOrigin: origins[0] || 'http://localhost:5173',
+  });
 
   // ---- Fallbacks -----------------------------------------------------------
 

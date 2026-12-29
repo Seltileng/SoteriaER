@@ -119,7 +119,7 @@ export default function Profile() {
             <div className="panel__head">
               <div>
                 <h2 id="profile-account-title">Account</h2>
-                <p>Your role is assigned by an administrator.</p>
+                <p>Your account role controls the tools you can access.</p>
               </div>
             </div>
             <dl className="profile-facts">
@@ -139,10 +139,10 @@ export default function Profile() {
               </div>
             </dl>
             <p className="field-hint">
-              Only an admin can change a role to staff or admin. New accounts
-              start as &ldquo;user&rdquo;.
-              {role === 'staff' || role === 'admin'
-                ? ' Your hospital tools are in the header menu above.'
+              Patients, doctors and hospitals create their own account type at
+              sign-up. Platform admin roles are assigned by the Soteria team.
+              {role === 'staff' || role === 'admin' || role === 'hospital'
+                ? ' Hospital tools are in the header menu above.'
                 : ''}
             </p>
           </section>

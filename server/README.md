@@ -110,3 +110,75 @@ curl -X POST http://localhost:4000/api/alerts \
 Run `npm start` behind any Node host (Render/Railway/Fly/VM) with the env
 vars above, set `TRUST_PROXY=true` if behind a proxy, and point
 `VITE_API_URL` at it. Health check: `GET /health`.
+
+### Vercel
+
+Create the API as its own Vercel project with **Root Directory = `server`**.
+`server/vercel.json` rewrites every request to `server/api/index.js`, which
+exports the Express app as a serverless handler (it does not call
+`app.listen`). Set these environment variables in the Vercel project for
+Production/Preview (never commit `server/.env`):
+
+```text
+SUPABASE_URL=https://<project-ref>.supabase.co
+SUPABASE_SERVICE_ROLE_KEY=<service-role key>
+FRONTEND_ORIGIN=https://soteriaer.vercel.app
+PAYSTACK_CALLBACK_URL=https://soteriaer.vercel.app/patient
+SOTERIA_ENCRYPTION_KEY=<64 hex chars>
+PAYSTACK_SECRET_KEY=<live secret key>
+NGN_PER_USD=1600
+```
+
+`FRONTEND_ORIGIN` accepts comma-separated origins. Redeploy after changing
+environment variables. Paystack webhook URL:
+`https://<api-project>.vercel.app/api/payments/webhook`. Confirm the
+deployment works with `GET https://<api-project>.vercel.app/health`
+(expect `{"ok":true}`). `TRUST_PROXY` is enabled automatically when Vercel's
+`VERCEL` env var is present.
+
+
+## Platform features (accounts, doctors, bookings, payments)
+
+> **Database note:** `supabase/platform.sql` is prepared but must be reviewed
+> and applied deliberately (SQL Editor or Management API) after
+> `supabase/schema.sql`. Do not apply it automatically to production without
+> approval. It is idempotent.
+
+New environment variables in `server/.env`:
+
+| Variable | Purpose |
+| --- | --- |
+| `SOTERIA_ENCRYPTION_KEY` | 32-byte key (64 hex chars, e.g. `openssl rand -hex 32`) used for AES-256-GCM encryption of credential PDFs, consultation notes and medical history. Required for those routes; keep it secret and backed up. |
+| `PAYSTACK_SECRET_KEY` | Paystack secret key (server only). Used for transaction initialize/verify/refund and webhook signature verification. |
+| `PAYSTACK_CALLBACK_URL` | Frontend return URL, normally `<FRONTEND_ORIGIN>/patient`. Paystack appends `reference`/`trxref`; the dashboard verifies it server-side. |
+| `NGN_PER_USD` | Conversion rate used for USD consultations (default `1600`). |
+
+Role model: `user` (patient), `doctor`, `hospital`, `staff` (legacy linked
+hospital staff) and `admin` (platform admin). Sign-up metadata
+(`account_type`) is whitelisted by the database trigger to
+`user`/`doctor`/`hospital` only; admin roles are never self-assigned.
+
+### Platform endpoints (summary)
+
+- Consent: `POST /api/consent`
+- Public: `GET /api/doctors`, `GET /api/doctors/:id/availability`, `GET /api/causes`, `GET /api/invites/:token`
+- Hospital: `POST /api/hospital/onboard`, `GET /api/hospital/dashboard`, `POST /api/hospital/doctors/invite`, `DELETE /api/hospital/invites/:id`, `DELETE /api/hospital/doctors/:doctorId`
+- Doctor: `GET/PUT /api/doctor/profile`, `POST/GET /api/doctor/credentials*`, `GET/POST/DELETE /api/doctor/availability`, `GET /api/doctor/appointments`, `PATCH /api/doctor/appointments/:id/complete`, `GET /api/doctor/dashboard`
+- Invite accept: `POST /api/invites/accept`
+- Appointments: `GET/POST /api/appointments`, `GET /api/appointments/:id`, `PATCH /api/appointments/:id/reschedule`, `POST /api/appointments/:id/cancel`, `POST /api/appointments/:id/rating`, `GET/PUT /api/appointments/:id/notes`
+- Patient: `GET/PUT /api/patient/profile`, `GET /api/patient/appointments`, `GET /api/patient/dashboard`, `GET /api/patient/receipts`
+- Payments: `POST /api/payments/initialize`, `POST /api/payments/verify`, `POST /api/payments/webhook` (Paystack signature over raw body)
+- Reports: `POST /api/reports`, `GET /api/reports/mine`
+- Admin: `GET /api/admin/dashboard`, `GET /api/admin/doctors?status=`, `GET /api/admin/doctors/:id/credential`, `PATCH /api/admin/doctors/:id/status`, CRUD `/api/admin/causes` (max 10 active), `GET /api/admin/reports`, `PATCH /api/admin/reports/:id`, `GET /api/admin/audit-log`
+
+Fee split: Soteria receives 4% of the consultation fee (2% base + 2%
+platform share), the doctor receives 95% when hospital-affiliated and the
+hospital 1%; solo doctors receive 96% (keeping the hospital share). An
+optional 2% donation is added on top of the fee and goes to the chosen
+cause. Emergency appointments (`isEmergency: true`) are always free — no
+fee, commission, donation or payment is required. Ratings are shown publicly
+only once a doctor has at least 50 ratings, and each patient can rate a
+completed consultation once.
+
+`POST /api/payments/webhook` must be reachable publicly by Paystack; point
+the Paystack dashboard webhook URL at it.

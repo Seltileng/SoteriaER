@@ -34,10 +34,62 @@ export default function Privacy() {
           Always call the hospital before you travel.
         </p>
 
-        <h2>Accounts</h2>
+        <h2>Accounts and roles</h2>
         <p>
-          Only hospital staff and admins need accounts, to update their hospital’s
-          status. The public search needs no account and no personal details.
+          Public emergency search works without an account. Optional accounts are
+          available for patients, doctors, hospitals and platform administrators.
+          Patients can book virtual consultations and keep a health profile; doctors
+          upload credentials for verification; hospitals register for verification and
+          invite their doctors. Emergency consultations are free and are never blocked
+          by payment, commission or donation.
+        </p>
+
+        <h2>What we collect and why</h2>
+        <p>
+          We collect your name, email, phone number and account type. Patients may add
+          date of birth, blood group and medical history. Doctors provide professional
+          details and a credential PDF. Hospitals provide a name, phone number and map
+          location. Payments are processed by Paystack; SoteriaER does not store card
+          details. We use this information to provide the service, verify clinicians
+          and hospitals, process bookings and payments, prevent fraud and meet legal
+          obligations.
+        </p>
+
+        <h2>Consent and Nigeria Data Protection Act</h2>
+        <p>
+          We process personal data in line with the Nigeria Data Protection Act (NDPA).
+          Creating an account requires your consent to this notice. You can withdraw
+          consent or ask for access, correction or deletion of your data by contacting
+          the SoteriaER privacy contact. Some records, such as payment and audit
+          records, may be retained where the law requires it.
+        </p>
+
+        <h2>How we protect health and credential data</h2>
+        <p>
+          Consultation notes and medical history are encrypted on our servers using
+          AES-256-GCM before storage. Doctor credential PDFs are validated, encrypted
+          at rest and kept in private storage; only the doctor and Soteria platform
+          administrators can retrieve them. Access is role-based: patients see only
+          their own appointments and notes, doctors see only their own patients,
+          hospitals see only their own doctors and bookings, and administrators use an
+          audited admin log. We do not sell personal data.
+        </p>
+
+        <h2>Sharing</h2>
+        <p>
+          Your doctor receives the information needed for your consultation. Paystack
+          receives payment details to process fees and refunds. We may disclose data
+          where required by law or to investigate abuse or complaints. Donations are
+          optional, added on top of the consultation fee (2%) and allocated to the cause
+          you choose.
+        </p>
+
+        <h2>Retention and your choices</h2>
+        <p>
+          We keep your account and consultation records while your account is active
+          and as required for legal, accounting and dispute purposes. You can cancel
+          appointments (paid ones are refunded in full before completion), update your
+          profile, and report privacy concerns from your dashboard.
         </p>
 
         <p className="privacy__back">

@@ -52,8 +52,18 @@ See [`server/README.md`](server/README.md) for setting up the backend and Supaba
 - Incoming alerts from the public "Alert hospital" form, with a new-alert count, dismissible seen state and polling.
 - Saves are optimistic with per-toggle saving/error feedback and a retry-safe flow.
 
-### Admin (`/admin`) — requires sign-in
+### Patient, doctor and hospital accounts
 
+- Sign-up (`/signup`) lets people create a **Patient**, **Doctor** or **Hospital** account with explicit privacy/NDPA consent. Verified email is required before first login.
+- **Patient dashboard (`/patient`)**: search admin-approved doctors, book virtual consultations, see price breakdowns with optional 2% donation, pay through Paystack, reschedule/cancel with full refunds, join video calls, rate completed consultations, keep an encrypted health profile, view receipts and submit reports.
+- **Doctor dashboard (`/doctor`)**: upload a PDF credential (encrypted, private, pending admin review), manage professional profile/fees, publish availability, complete consultations and keep encrypted private notes, see earnings and commission/donation stats. Unapproved doctors are hidden from search and cannot be booked.
+- **Hospital dashboard (`/hospital`)**: register a hospital for verification, invite doctors by email, manage/remove affiliated doctors, see appointments and hospital 1% earnings. The hospital goes live only after admin verification.
+- **Emergency care is always free**: emergency bookings skip fees, commissions, donations and payments.
+- **Privacy (`/privacy`)** explains the Nigeria Data Protection Act basis, encryption of notes/credentials, and data-sharing choices.
+
+### Admin (`/admin` and `/admin/platform`) — requires sign-in
+
+- `/admin/platform`: verify/reject doctors with reasons and download credential PDFs, manage up to 10 active donation causes, resolve reports and review the admin audit log.
 - Network stats: total, verified, accepting now (fresh), needs review.
 - Search by name or phone.
 - **Add hospital** modal with validation (name, phone, latitude/longitude inside Nigeria, reported status toggles, verified toggle). Everything starts off for safety.
@@ -162,7 +172,7 @@ account.
 `npm run build` outputs a static SPA in `dist/`. Because routes like `/staff`, `/admin` and `/login` are client-side, configure a rewrite to `index.html`:
 
 - **Netlify**: `public/_redirects` is included (`/* /index.html 200`).
-- **Vercel**: `vercel.json` rewrites all paths to `/index.html`.
+- **Vercel**: `vercel.json` rewrites all paths to `/index.html`. Deploy the API separately from the `server/` directory (see `server/README.md` → Deploy → Vercel); set `VITE_API_URL` to that API project's URL.
 - **Nginx**: `try_files $uri $uri/ /index.html;`.
 - **Other static hosts**: enable SPA fallback / 404 → `index.html`.
 
