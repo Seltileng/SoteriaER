@@ -12,7 +12,7 @@
     "provision": "node scripts/provision.mjs"
   },
   "engines": {
-    "node": ">=18.17"
+    "node": "22.x"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

@@ -114,10 +114,11 @@ vars above, set `TRUST_PROXY=true` if behind a proxy, and point
 ### Vercel
 
 Create the API as its own Vercel project with **Root Directory = `server`**.
-`server/vercel.json` rewrites every request to `server/api/index.js`, which
-exports the Express app as a serverless handler (it does not call
-`app.listen`). Set these environment variables in the Vercel project for
-Production/Preview (never commit `server/.env`):
+Vercel's zero-config Express support detects `src/index.js` (it imports
+`express` and default-exports the app), so no `vercel.json`, rewrite or
+`api/` wrapper is needed. `app.listen()` only runs when the file is executed
+directly outside Vercel. Set these environment variables in the Vercel project
+for Production/Preview (never commit `server/.env`):
 
 ```text
 SUPABASE_URL=https://<project-ref>.supabase.co
@@ -134,7 +135,7 @@ environment variables. Paystack webhook URL:
 `https://<api-project>.vercel.app/api/payments/webhook`. Confirm the
 deployment works with `GET https://<api-project>.vercel.app/health`
 (expect `{"ok":true}`). `TRUST_PROXY` is enabled automatically when Vercel's
-`VERCEL` env var is present.
+`VERCEL` env var is present. The server's `package.json` pins Node to `22.x`.
 
 
 ## Platform features (accounts, doctors, bookings, payments)

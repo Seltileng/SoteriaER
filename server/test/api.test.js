@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 
-import { createApp } from '../src/app.js';
+import { createApp } from '../src/createApp.js';
 
 // ---- In-memory repository test double (DB-shaped rows: updated_at etc.) ----
 function makeRepo() {

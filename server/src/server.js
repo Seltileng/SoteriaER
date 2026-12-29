@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
 
-import { createApp } from './app.js';
+import { createApp } from './createApp.js';
 import { createSupabaseRepository } from './supabaseRepo.js';
 
 // Load server/.env regardless of the directory the process was started from.
@@ -18,7 +18,7 @@ dotenv.config({
  * Build the configured Express app. Shared by the local HTTP server
  * (src/index.js) and the Vercel serverless entrypoint (api/index.js).
  */
-export function createServerApp(env = process.env) {
+export function createServerApp({ env = process.env, app } = {}) {
   const url = env.SUPABASE_URL?.trim();
   const serviceRoleKey = env.SUPABASE_SERVICE_ROLE_KEY?.trim();
 
@@ -69,5 +69,6 @@ export function createServerApp(env = process.env) {
     paystackSecretKey: env.PAYSTACK_SECRET_KEY,
     paymentCallbackUrl: env.PAYSTACK_CALLBACK_URL,
     ngnPerUsd: Number(env.NGN_PER_USD) || 1600,
+    app,
   });
 }

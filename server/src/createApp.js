@@ -42,11 +42,10 @@ export function createApp({
   paystackSecretKey = process.env.PAYSTACK_SECRET_KEY,
   paymentCallbackUrl = '',
   ngnPerUsd = Number(process.env.NGN_PER_USD) || 1600,
+  app = express(),
 } = {}) {
   if (!repository) throw new Error('createApp requires a repository.');
   if (!verifyToken) throw new Error('createApp requires verifyToken.');
-
-  const app = express();
   if (trustProxy) app.set('trust proxy', 1);
   app.disable('x-powered-by');
 

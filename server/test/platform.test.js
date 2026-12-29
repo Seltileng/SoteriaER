@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 
-import { createApp } from '../src/app.js';
+import { createApp } from '../src/createApp.js';
 
 function makePlatformRepo() {
   const hospitals = [
