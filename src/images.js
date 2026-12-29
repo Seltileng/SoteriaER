@@ -6,8 +6,8 @@
 // The slot keeps the same size either way, so the page does not shift.
 export const IMAGES = {
   hero: {
-    src: '',
-    alt: 'A person using SoteriaER to find an available hospital',
+    src: '/images/hero/doctor-with-stethoscope.jpg',
+    alt: 'A doctor in a white coat with a stethoscope in a hospital',
     recommendedSize: '1600 × 900',
   },
   screenshot: {
@@ -16,13 +16,13 @@ export const IMAGES = {
     recommendedSize: '720 × 1280',
   },
   reason: {
-    src: '',
-    alt: 'Emergency care in a Nigerian hospital',
+    src: '/images/emergency/road-crash-patient.jpg',
+    alt: 'A road-crash patient resting in a hospital bed with a motorcycle helmet on the bedside table and a visitor sitting beside them',
     recommendedSize: '1200 × 900',
   },
   hospital: {
-    src: '',
-    alt: 'Hospital staff updating their availability',
+    src: '/images/hospitals/hospital-staff-with-tablet.jpg',
+    alt: 'Two hospital staff in white coats reviewing information on a tablet',
     recommendedSize: '1200 × 900',
   },
 };
