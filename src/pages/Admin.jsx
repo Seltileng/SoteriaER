@@ -19,12 +19,10 @@ import {
   X,
 } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
-import DemoBanner from '../components/DemoBanner';
 import Modal from '../components/Modal';
 import AddHospitalModal from '../components/AddHospitalModal';
 import { useAuth } from '../context/AuthContext';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
-import { DEMO_MODE } from '../lib/config';
 import {
   deleteAdminHospital,
   fetchAdminHospitals,
@@ -131,7 +129,7 @@ export default function Admin() {
     setStatus('loading');
     setLoadError('');
 
-    fetchAdminHospitals()
+    fetchAdminHospitals(token)
       .then((list) => {
         if (!active) return;
         setHospitals(sortByName(list));
@@ -148,7 +146,7 @@ export default function Admin() {
     return () => {
       active = false;
     };
-  }, [reloadKey]);
+  }, [token, reloadKey]);
 
   useEffect(() => {
     if (!notice || notice.kind !== 'success') return undefined;
@@ -270,15 +268,6 @@ export default function Admin() {
   return (
     <div className="app-page">
       <AppHeader />
-
-      {DEMO_MODE ? (
-        <div className="container app-banner">
-          <DemoBanner>
-            Sample hospital network. Hospitals you add, verify or remove here exist
-            only in this browser&apos;s sample data.
-          </DemoBanner>
-        </div>
-      ) : null}
 
       <main className="container app-main">
         <div className="page-heading">
@@ -490,9 +479,6 @@ export default function Admin() {
                                   Unverified
                                 </span>
                               )}
-                              {DEMO_MODE ? (
-                                <span className="sample-chip">Sample data</span>
-                              ) : null}
                             </div>
                             <p className="admin-row__contact">
                               {hospital.phone ? (

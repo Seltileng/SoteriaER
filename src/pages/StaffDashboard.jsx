@@ -24,21 +24,15 @@ import {
   X,
 } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
-import DemoBanner from '../components/DemoBanner';
 import ToggleSwitch from '../components/ToggleSwitch';
 import { useAuth } from '../context/AuthContext';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
-import {
-  DEMO_MODE,
-  REFRESH_INTERVAL_MS,
-} from '../lib/config';
+import { REFRESH_INTERVAL_MS } from '../lib/config';
 import {
   getStaffAlerts,
   getStaffHospital,
   updateStaffHospital,
 } from '../lib/api';
-import { DEMO_EVENT } from '../lib/demoBackend';
-import { DEMO_STORAGE_KEY } from '../lib/demoData';
 import { normalizeHospital } from '../lib/hospitals';
 import { formatRelativeTime, formatTime } from '../lib/format';
 
@@ -275,21 +269,6 @@ export default function StaffDashboard() {
     };
   }, [refreshAlerts]);
 
-  // Sample mode: refresh alerts when another tab sends an alert.
-  useEffect(() => {
-    if (!DEMO_MODE) return undefined;
-    const handleSampleChange = () => refreshAlerts();
-    const handleStorage = (event) => {
-      if (event.key === DEMO_STORAGE_KEY) refreshAlerts();
-    };
-    window.addEventListener(DEMO_EVENT, handleSampleChange);
-    window.addEventListener('storage', handleStorage);
-    return () => {
-      window.removeEventListener(DEMO_EVENT, handleSampleChange);
-      window.removeEventListener('storage', handleStorage);
-    };
-  }, [refreshAlerts]);
-
   useEffect(() => {
     if (!notice || notice.kind !== 'success') return undefined;
     const timer = window.setTimeout(() => setNotice(null), 3800);
@@ -402,15 +381,6 @@ export default function StaffDashboard() {
   return (
     <div className="app-page">
       <AppHeader />
-
-      {DEMO_MODE ? (
-        <div className="container app-banner">
-          <DemoBanner>
-            Sample dashboard for a fictional staff update. Changes update the sample
-            public search and are saved only in this browser.
-          </DemoBanner>
-        </div>
-      ) : null}
 
       <main className="container app-main">
         {status === 'loading' ? <DashboardSkeleton /> : null}

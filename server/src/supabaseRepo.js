@@ -23,6 +23,15 @@ export function createSupabaseRepository(supabase) {
       return data ?? [];
     },
 
+    async listAllHospitals() {
+      const { data, error } = await supabase
+        .from('hospitals')
+        .select('*')
+        .order('name', { ascending: true });
+      if (error) unwrap({ error });
+      return data ?? [];
+    },
+
     async getHospitalById(id) {
       const { data, error } = await supabase
         .from('hospitals')

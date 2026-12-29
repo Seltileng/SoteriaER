@@ -22,7 +22,7 @@ import {
 
 /**
  * @param {object} deps
- * @param {object} deps.repository      see supabaseRepo.js (or a test fake)
+ * @param {object} deps.repository      see supabaseRepo.js (or a test double)
  * @param {Function} deps.verifyToken   token -> Supabase user
  * @param {string|string[]} [deps.frontendOrigin] allowed CORS origin(s)
  * @param {{windowMs?:number, max?:number}} [deps.alertRateLimit]
@@ -145,6 +145,15 @@ export function createApp({
   );
 
   // ---- Admin -------------------------------------------------------------
+
+  app.get(
+    '/api/admin/hospitals',
+    ...requireAdmin,
+    asyncHandler(async (req, res) => {
+      const rows = await repository.listAllHospitals();
+      res.json(rows.map((row) => serializeHospital(row)));
+    }),
+  );
 
   app.post(
     '/api/admin/hospitals',

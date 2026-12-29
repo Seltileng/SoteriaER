@@ -3,7 +3,7 @@ import { after, before, test } from 'node:test';
 
 import { createApp } from '../src/app.js';
 
-// ---- In-memory repository fake (DB-shaped rows: updated_at etc.) ----------
+// ---- In-memory repository test double (DB-shaped rows: updated_at etc.) ----
 function makeRepo() {
   const now = Date.now();
   const hospitals = [
@@ -19,7 +19,7 @@ function makeRepo() {
     { id: 'unverified', name: 'Unverified', phone: '+234 800 000 0005', lat: 6.5158, lng: 3.3717, accepting: true, beds: true, oxygen: true, blood: true, verified: false, updated_at: new Date(now).toISOString() },
   ];
   const alerts = [
-    { id: 'alert-1', hospital_id: 'here-accepting', note: 'sample', created_at: new Date(now - 60_000).toISOString() },
+    { id: 'alert-1', hospital_id: 'here-accepting', note: 'test note', created_at: new Date(now - 60_000).toISOString() },
     { id: 'alert-2', hospital_id: 'far-accepting', note: 'other hospital', created_at: new Date(now).toISOString() },
   ];
   const profiles = {
@@ -34,6 +34,9 @@ function makeRepo() {
     alerts,
     async listVerifiedHospitals() {
       return hospitals.filter((h) => h.verified);
+    },
+    async listAllHospitals() {
+      return [...hospitals].sort((a, b) => a.name.localeCompare(b.name));
     },
     async getHospitalById(id) {
       return hospitals.find((h) => h.id === id) ?? null;
@@ -222,7 +225,14 @@ test('staff: own hospital only, patch refreshes updatedAt, alerts scoped', async
   assert.ok(alerts.json.length >= 1);
 });
 
-test('admin: create, patch, delete; staff forbidden; validation', async () => {
+test('admin: list, create, patch, delete; staff forbidden; validation', async () => {
+  assert.equal((await call('/api/admin/hospitals')).status, 401);
+  assert.equal((await call('/api/admin/hospitals', { token: 'staff-token' })).status, 403);
+
+  const listed = await call('/api/admin/hospitals', { token: 'admin-token' });
+  assert.equal(listed.status, 200);
+  assert.ok(listed.json.some((h) => h.id === 'unverified' && h.verified === false));
+
   const forbidden = await call('/api/admin/hospitals', {
     method: 'POST',
     token: 'staff-token',
@@ -241,12 +251,12 @@ test('admin: create, patch, delete; staff forbidden; validation', async () => {
     method: 'POST',
     token: 'admin-token',
     body: {
-      name: 'New Sample Hospital', phone: '+234 800 000 9999',
+      name: 'New Test Hospital', phone: '+234 800 000 9999',
       lat: 6.5, lng: 3.3, accepting: true, verified: true,
     },
   });
   assert.equal(created.status, 201);
-  assert.equal(created.json.name, 'New Sample Hospital');
+  assert.equal(created.json.name, 'New Test Hospital');
   const id = created.json.id;
 
   const patched = await call(`/api/admin/hospitals/${id}`, {

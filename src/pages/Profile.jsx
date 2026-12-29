@@ -1,9 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AlertTriangle, CheckCircle2, LoaderCircle, Mail, Phone, UserRound } from 'lucide-react';
 import AppHeader from '../components/AppHeader';
-import DemoBanner from '../components/DemoBanner';
 import { useAuth } from '../context/AuthContext';
-import { DEMO_MODE } from '../lib/config';
 
 export default function Profile() {
   const { user, profile, role, updateProfile } = useAuth();
@@ -37,12 +35,6 @@ export default function Profile() {
   return (
     <div className="app-page">
       <AppHeader />
-
-      {DEMO_MODE ? (
-        <div className="container app-banner">
-          <DemoBanner>Sample profile. Changes are saved only in this browser.</DemoBanner>
-        </div>
-      ) : null}
 
       <main className="container app-main">
         <div className="page-heading">

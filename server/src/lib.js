@@ -96,7 +96,7 @@ export function serializeAlert(row) {
 
 /**
  * Public ranking: accepting first, then nearest first, then name.
- * (The frontend additionally demotes stale "accepting" entries.)
+ * (The frontend additionally marks stale "accepting" entries as Unconfirmed.)
  */
 export function sortPublicHospitals(hospitals) {
   return [...hospitals].sort((a, b) => {

@@ -1,9 +1,9 @@
 // Provision the Supabase backend using a personal access token.
 // Reads SUPABASE_ACCESS_TOKEN from server/.env or the repo-root .env
-// (never commit either), applies supabase/schema.sql + supabase/seed.sql
+// (never commit either), applies supabase/schema.sql
 // via the Supabase Management API, then writes SUPABASE_URL and
 // SUPABASE_SERVICE_ROLE_KEY into server/.env. Idempotent: safe to re-run.
-// Usage: npm run provision [-- --ref=<project-ref>] [--no-seed]
+// Usage: npm run provision [-- --ref=<project-ref>]
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,7 +25,6 @@ function readEnvFile(path) {
 
 const args = process.argv.slice(2);
 const refArg = args.find((a) => a.startsWith('--ref='))?.slice('--ref='.length);
-const noSeed = args.includes('--no-seed');
 
 const rootEnv = readEnvFile(join(repoRoot, '.env'));
 const serverEnv = readEnvFile(join(serverDir, '.env'));
@@ -71,10 +70,6 @@ async function main() {
 
   await runSql('schema.sql');
   console.log('Applied supabase/schema.sql');
-  if (!noSeed) {
-    await runSql('seed.sql');
-    console.log('Applied supabase/seed.sql');
-  }
 
   const keys = await api(`/projects/${ref}/api-keys`);
   // Legacy keys are JWTs whose payload carries the role; pick service_role,

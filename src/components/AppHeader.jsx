@@ -13,7 +13,7 @@ import ThemeToggle from './ThemeToggle';
 import { useAuth } from '../context/AuthContext';
 
 export default function AppHeader() {
-  const { user, role, demoMode, signOut } = useAuth();
+  const { user, role, signOut } = useAuth();
   const navigate = useNavigate();
   const [signingOut, setSigningOut] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -80,7 +80,6 @@ export default function AppHeader() {
 
         <div className="app-header__account">
           <ThemeToggle />
-          {demoMode && <span className="sample-chip">Sample</span>}
           <div className="account-menu" ref={menuRef}>
             <button
               type="button"
