@@ -1,14 +1,4 @@
-import { API_URL, DEMO_MODE } from './config';
-import {
-  demoAdminCreateHospital,
-  demoAdminDeleteHospital,
-  demoAdminUpdateHospital,
-  demoCreateAlert,
-  demoGetStaffAlerts,
-  demoGetStaffHospital,
-  demoListHospitals,
-  demoUpdateStaffHospital,
-} from './demoBackend';
+import { API_URL } from './config';
 import {
   normalizeAlerts,
   normalizeHospital,
@@ -46,6 +36,13 @@ function extractErrorMessage(payload) {
 }
 
 async function request(path, { method = 'GET', body, token, signal } = {}) {
+  if (!API_URL) {
+    throw new ApiError(
+      'SoteriaER is not configured to reach the hospital service. Set VITE_API_URL and reload.',
+      503,
+    );
+  }
+
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -101,23 +98,17 @@ function unwrapHospital(payload) {
 }
 
 export async function fetchHospitals({ lat, lng, signal } = {}) {
-  if (DEMO_MODE) {
-    const data = await demoListHospitals({ lat, lng });
-    return normalizeHospitals(data);
-  }
-
   const query = new URLSearchParams();
   if (Number.isFinite(lat)) query.set('lat', String(lat));
   if (Number.isFinite(lng)) query.set('lng', String(lng));
   const suffix = query.toString() ? `?${query.toString()}` : '';
   const data = await request(`/api/hospitals${suffix}`, { signal });
-  return normalizeHospitals(data);
+  // Public results are verified-only; filter defensively in case an upstream
+  // response ever includes an unverified row.
+  return normalizeHospitals(data).filter((hospital) => hospital.verified);
 }
 
 export async function sendAlert({ hospitalId, note }) {
-  if (DEMO_MODE) {
-    return demoCreateAlert({ hospitalId, note });
-  }
   return request('/api/alerts', {
     method: 'POST',
     body: { hospitalId, note },
@@ -125,19 +116,11 @@ export async function sendAlert({ hospitalId, note }) {
 }
 
 export async function getStaffHospital(token) {
-  if (DEMO_MODE) {
-    const data = await demoGetStaffHospital();
-    return normalizeHospital(data);
-  }
   const data = await request('/api/staff/hospital', { token: requireToken(token) });
   return normalizeHospital(unwrapHospital(data));
 }
 
 export async function updateStaffHospital(token, patch) {
-  if (DEMO_MODE) {
-    const data = await demoUpdateStaffHospital(patch);
-    return normalizeHospital(data);
-  }
   return request('/api/staff/hospital', {
     method: 'PATCH',
     token: requireToken(token),
@@ -146,19 +129,11 @@ export async function updateStaffHospital(token, patch) {
 }
 
 export async function getStaffAlerts(token) {
-  if (DEMO_MODE) {
-    const data = await demoGetStaffAlerts();
-    return normalizeAlerts(data);
-  }
   const data = await request('/api/staff/alerts', { token: requireToken(token) });
   return normalizeAlerts(data);
 }
 
 export async function createAdminHospital(token, payload) {
-  if (DEMO_MODE) {
-    const data = await demoAdminCreateHospital(payload);
-    return normalizeHospital(data);
-  }
   const data = await request('/api/admin/hospitals', {
     method: 'POST',
     token: requireToken(token),
@@ -169,10 +144,6 @@ export async function createAdminHospital(token, payload) {
 }
 
 export async function updateAdminHospital(token, id, patch) {
-  if (DEMO_MODE) {
-    const data = await demoAdminUpdateHospital(id, patch);
-    return normalizeHospital(data);
-  }
   return request(`/api/admin/hospitals/${encodeURIComponent(id)}`, {
     method: 'PATCH',
     token: requireToken(token),
@@ -181,18 +152,17 @@ export async function updateAdminHospital(token, id, patch) {
 }
 
 export async function deleteAdminHospital(token, id) {
-  if (DEMO_MODE) {
-    return demoAdminDeleteHospital(id);
-  }
   return request(`/api/admin/hospitals/${encodeURIComponent(id)}`, {
     method: 'DELETE',
     token: requireToken(token),
   });
 }
 
-/** Admin has no dedicated list endpoint in the API spec, so it reuses the public list. */
-export async function fetchAdminHospitals(signal) {
-  return fetchHospitals({ lat: 9.0765, lng: 7.3986, signal });
+/** Admin list includes unverified listings so they can be reviewed and verified. */
+export async function fetchAdminHospitals(token, signal) {
+  const data = await request('/api/admin/hospitals', {
+    token: requireToken(token),
+    signal,
+  });
+  return normalizeHospitals(data);
 }
-
-export { DEMO_MODE };

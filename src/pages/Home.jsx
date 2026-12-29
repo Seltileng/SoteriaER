@@ -14,7 +14,6 @@ import {
   BedDouble,
   BellRing,
   Check,
-  ChevronDown,
   Info,
   List,
   LoaderCircle,
@@ -23,6 +22,7 @@ import {
   MapPin,
   PhoneCall,
   RefreshCw,
+  Search,
   ServerCrash,
   ShieldCheck,
   Siren,
@@ -31,7 +31,6 @@ import {
 } from 'lucide-react';
 import SiteHeader from '../components/SiteHeader';
 import Logo from '../components/Logo';
-import DemoBanner from '../components/DemoBanner';
 import HospitalCard from '../components/HospitalCard';
 import ImageSlot from '../components/ImageSlot';
 import { IMAGES } from '../images';
@@ -43,14 +42,12 @@ import {
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import {
-  DEMO_MODE,
   EMERGENCY_HREF,
   EMERGENCY_NUMBER,
   REFRESH_INTERVAL_MS,
 } from '../lib/config';
-import { ALL_AREAS, AREA_GROUPS, DEMO_STORAGE_KEY } from '../lib/demoData';
-import { DEMO_EVENT } from '../lib/demoBackend';
 import { fetchHospitals } from '../lib/api';
+import { searchPlaces } from '../lib/geocode';
 import { haversineKm } from '../lib/geo';
 import { rankHospitals, summarizeHospitals } from '../lib/hospitals';
 import { formatRelativeTime } from '../lib/format';
@@ -62,7 +59,7 @@ const ALERTED_KEY = 'soteriaer_alerted_hospitals_v1';
 const MAX_CACHE_AGE_MS = 24 * 60 * 60 * 1000;
 
 function cacheKeyFor(query) {
-  return `${DEMO_MODE ? 'sample' : 'live'}:${query.lat.toFixed(5)}:${query.lng.toFixed(5)}`;
+  return `live:${query.lat.toFixed(5)}:${query.lng.toFixed(5)}`;
 }
 
 function readCache(query) {
@@ -171,7 +168,10 @@ export default function Home() {
   const isDesktop = useMediaQuery('(min-width: 1024px)');
 
   const [query, setQuery] = useState(null);
-  const [areaId, setAreaId] = useState('');
+  const [placeQuery, setPlaceQuery] = useState('');
+  const [placeResults, setPlaceResults] = useState([]);
+  const [placeSearching, setPlaceSearching] = useState(false);
+  const [placeError, setPlaceError] = useState('');
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState('');
 
@@ -350,23 +350,6 @@ export default function Home() {
     };
   }, [query, loadHospitals]);
 
-  // Sample mode: react immediately when a staff or admin tab changes sample data.
-  useEffect(() => {
-    if (!query || !DEMO_MODE) return undefined;
-
-    const refreshFromSample = () => loadHospitals(query, 'refresh');
-    const handleStorage = (event) => {
-      if (event.key === DEMO_STORAGE_KEY) refreshFromSample();
-    };
-
-    window.addEventListener(DEMO_EVENT, refreshFromSample);
-    window.addEventListener('storage', handleStorage);
-    return () => {
-      window.removeEventListener(DEMO_EVENT, refreshFromSample);
-      window.removeEventListener('storage', handleStorage);
-    };
-  }, [query, loadHospitals]);
-
   // On phones, bring the freshly loaded results into view without losing context.
   useEffect(() => {
     if (!query) return undefined;
@@ -382,7 +365,7 @@ export default function Home() {
   }, [query]);
 
   // Hero "Find a hospital now" triggers geolocation; if that fails, bring
-  // the locator card (error + manual area choice) into view.
+  // the locator card (error + city/address search) into view.
   useEffect(() => {
     if (!geoError) return undefined;
     const timer = window.setTimeout(() => {
@@ -396,7 +379,7 @@ export default function Home() {
   const locateMe = () => {
     setGeoError('');
     if (!('geolocation' in navigator)) {
-      setGeoError('Location is not available on this device. Choose your area below.');
+      setGeoError('Location is not available on this device. Search for a city or address below.');
       return;
     }
 
@@ -404,7 +387,8 @@ export default function Home() {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setLocating(false);
-        setAreaId('');
+        setPlaceError('');
+        setPlaceResults([]);
         setQuery({
           lat: position.coords.latitude,
           lng: position.coords.longitude,
@@ -415,29 +399,61 @@ export default function Home() {
       (error) => {
         setLocating(false);
         const messages = {
-          1: 'Location access is blocked. Choose your area below instead.',
-          2: 'We could not get your location. Choose your area below instead.',
-          3: 'Location took too long. Try again or choose your area below.',
+          1: 'Location access is blocked. Search for a city or address below instead.',
+          2: 'We could not get your location. Search for a city or address below instead.',
+          3: 'Location took too long. Try again or search for a city or address below.',
         };
-        setGeoError(messages[error.code] || 'We could not get your location. Choose your area below.');
+        setGeoError(
+          messages[error.code] ||
+            'We could not get your location. Search for a city or address below.',
+        );
       },
       { enableHighAccuracy: false, timeout: 10_000, maximumAge: 120_000 },
     );
   };
 
-  const handleAreaChange = (event) => {
-    const nextAreaId = event.target.value;
-    setAreaId(nextAreaId);
-    setGeoError('');
-    const area = ALL_AREAS.find((item) => item.id === nextAreaId);
-    if (area) {
-      setQuery({
-        lat: area.lat,
-        lng: area.lng,
-        label: area.label,
-        source: 'area',
-      });
+  const handlePlaceSearch = async (event) => {
+    event.preventDefault();
+    const cleanQuery = placeQuery.trim();
+    if (!cleanQuery) {
+      setPlaceError('Enter a city or address in Nigeria.');
+      return;
     }
+    if (!online) {
+      setPlaceError('City and address search needs a connection. Try again when you are online.');
+      return;
+    }
+    setPlaceSearching(true);
+    setPlaceError('');
+    setPlaceResults([]);
+    setGeoError('');
+    try {
+      const results = await searchPlaces(cleanQuery);
+      setPlaceResults(results);
+      if (results.length === 0) {
+        setPlaceError(
+          `No matching city or address found for "${cleanQuery}". Try a nearby town, or call ${EMERGENCY_NUMBER}.`,
+        );
+      }
+    } catch (error) {
+      setPlaceError(
+        error?.message || `Could not search cities and addresses. Try again, or call ${EMERGENCY_NUMBER}.`,
+      );
+    } finally {
+      setPlaceSearching(false);
+    }
+  };
+
+  const handleSelectPlace = (place) => {
+    setPlaceResults([]);
+    setPlaceError('');
+    setPlaceQuery(place.label);
+    setQuery({
+      lat: place.lat,
+      lng: place.lng,
+      label: place.label,
+      source: 'search',
+    });
   };
 
   const handleManualRefresh = () => {
@@ -486,7 +502,7 @@ export default function Home() {
       .getElementById('locator-card')
       ?.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
     window.setTimeout(() => {
-      document.getElementById('area-select')?.focus({ preventScroll: true });
+      document.getElementById('place-search')?.focus({ preventScroll: true });
     }, 320);
   };
 
@@ -505,15 +521,6 @@ export default function Home() {
   return (
     <div className="home-page">
       <SiteHeader theme="light" />
-
-      {DEMO_MODE ? (
-        <div className="container hero__demo">
-          <DemoBanner>
-            Sample hospitals and statuses are shown below. This is a demo, not a live
-            emergency feed. In a real emergency, call {EMERGENCY_NUMBER}.
-          </DemoBanner>
-        </div>
-      ) : null}
 
       <section className="hero">
         <div className="container hero__inner">
@@ -564,7 +571,8 @@ export default function Home() {
               <div>
                 <h2>Where is the crash?</h2>
                 <p>
-                  Use your location for the closest options, or pick an area manually.
+                  Use your location for the closest options, or search for a city or
+                  address.
                 </p>
               </div>
             </div>
@@ -584,32 +592,68 @@ export default function Home() {
             </button>
 
             <div className="or-divider" aria-hidden="true">
-              <span>or choose an area</span>
+              <span>or search for a city or address</span>
             </div>
 
-            <label htmlFor="area-select" className="sr-only">
-              Choose an area
-            </label>
-            <div className="select-wrap">
-              <select
-                id="area-select"
-                value={areaId}
-                onChange={handleAreaChange}
-                disabled={locating}
+            <form className="locator-search" onSubmit={handlePlaceSearch} noValidate>
+              <div className="locator-search__field">
+                <Search size={18} aria-hidden="true" />
+                <label htmlFor="place-search" className="sr-only">
+                  Search for a city or address
+                </label>
+                <input
+                  id="place-search"
+                  type="search"
+                  inputMode="search"
+                  value={placeQuery}
+                  onChange={(event) => {
+                    setPlaceQuery(event.target.value);
+                    if (placeError) setPlaceError('');
+                    if (placeResults.length > 0) setPlaceResults([]);
+                  }}
+                  placeholder="e.g. Yaba, Lagos or 12 Allen Avenue, Ikeja"
+                  autoComplete="off"
+                  disabled={placeSearching || locating}
+                  required
+                />
+              </div>
+              <button
+                type="submit"
+                className="btn btn--outline"
+                disabled={placeSearching || locating || !online}
               >
-                <option value="">Select an area…</option>
-                {AREA_GROUPS.map((group) => (
-                  <optgroup key={group.region} label={group.region}>
-                    {group.areas.map((area) => (
-                      <option key={area.id} value={area.id}>
-                        {area.label}
-                      </option>
-                    ))}
-                  </optgroup>
+                {placeSearching ? (
+                  <LoaderCircle className="spin" size={17} aria-hidden="true" />
+                ) : (
+                  <Search size={17} aria-hidden="true" />
+                )}
+                {placeSearching ? 'Searching…' : 'Search'}
+              </button>
+            </form>
+
+            {placeResults.length > 0 ? (
+              <ul className="place-results" aria-label="Search results">
+                {placeResults.map((place) => (
+                  <li key={place.id}>
+                    <button
+                      type="button"
+                      className="place-result"
+                      onClick={() => handleSelectPlace(place)}
+                    >
+                      <MapPin size={16} aria-hidden="true" />
+                      <span>{place.label}</span>
+                    </button>
+                  </li>
                 ))}
-              </select>
-              <ChevronDown className="select-wrap__chevron" size={18} aria-hidden="true" />
-            </div>
+              </ul>
+            ) : null}
+
+            {placeError ? (
+              <p className="locator-error" role="alert">
+                <AlertTriangle size={16} aria-hidden="true" />
+                <span>{placeError}</span>
+              </p>
+            ) : null}
 
             {geoError ? (
               <p className="locator-error" role="alert">
@@ -623,7 +667,6 @@ export default function Home() {
                 <ShieldCheck size={14} aria-hidden="true" />
                 Only used to sort nearby hospitals
               </span>
-              {DEMO_MODE ? <span className="sample-chip">Sample data</span> : null}
             </div>
           </div>
 
@@ -720,7 +763,7 @@ export default function Home() {
                         ) : (
                           <>
                             No other hospital in this list is accepting emergencies.{' '}
-                            <strong>Call 112 now</strong> or try another area.
+                            <strong>Call 112 now</strong> or try another location.
                           </>
                         )}
                       </p>
@@ -848,7 +891,7 @@ export default function Home() {
                         className="btn btn--outline"
                         onClick={scrollToLocator}
                       >
-                        Choose another area
+                        Change location
                       </button>
                     </div>
                   </div>
@@ -859,10 +902,11 @@ export default function Home() {
                     <span className="state-panel__icon" aria-hidden="true">
                       <MapPin size={28} />
                     </span>
-                    <h3>No hospitals listed near {locationText} yet</h3>
+                    <h3>No verified hospitals near {locationText}</h3>
                     <p>
-                      There are no hospitals in the current list for this location.
-                      Try another area, or call 112 if this is an emergency.
+                      SoteriaER has no verified hospital listings near this location.
+                      Search another city or address, or call {EMERGENCY_NUMBER} now if
+                      this is an emergency.
                     </p>
                     <div className="state-panel__actions">
                       <button
@@ -870,11 +914,11 @@ export default function Home() {
                         className="btn btn--primary"
                         onClick={scrollToLocator}
                       >
-                        Try another area
+                        Search another location
                       </button>
                       <a className="btn btn--emergency" href={EMERGENCY_HREF}>
                         <PhoneCall size={17} aria-hidden="true" />
-                        Call 112
+                        Call {EMERGENCY_NUMBER}
                       </a>
                     </div>
                   </div>
@@ -910,7 +954,6 @@ export default function Home() {
                             hospital={hospital}
                             rank={index + 1}
                             isTop={topRecommended?.id === hospital.id}
-                            sampleMode={DEMO_MODE}
                             origin={query}
                             alerted={alertedIds.has(String(hospital.id))}
                             onAlert={setAlertTarget}
@@ -937,7 +980,6 @@ export default function Home() {
                             hospitals={ranked}
                             userLocation={query}
                             topId={topRecommended?.id || null}
-                            sampleMode={DEMO_MODE}
                             onSelect={handleMapSelect}
                           />
                         </Suspense>
@@ -955,8 +997,8 @@ export default function Home() {
             <h2 id="how-title">Three steps.</h2>
             <div className="safety-grid">
               <SafetyCard number="1" Icon={MapPin} title="Share your location">
-                Tap <strong>Find a hospital now</strong>, or choose your area.
-                No account is needed.
+                Tap <strong>Find a hospital now</strong>, or search for a city or
+                address. No account is needed.
               </SafetyCard>
               <SafetyCard number="2" Icon={BedDouble} title="Pick an available hospital">
                 Hospitals that are accepting come first, nearest first. Beds,

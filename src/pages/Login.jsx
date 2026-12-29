@@ -19,7 +19,6 @@ import Logo from '../components/Logo';
 import Call112 from '../components/Call112';
 import EmailCodeForm from '../components/EmailCodeForm';
 import { useAuth } from '../context/AuthContext';
-import { DEMO_MODE } from '../lib/config';
 import { codeCooldownKey, startCodeCooldown } from '../lib/otp';
 import { EMAIL_OTP_EXPIRY_MINUTES, EMAIL_OTP_LENGTH } from '../lib/auth';
 import {
@@ -33,7 +32,7 @@ function defaultForRole(role) {
 }
 
 export default function Login() {
-  const { isAuthenticated, role, signIn, sendEmailCode, verifyEmailCode, demoAccounts } = useAuth();
+  const { isAuthenticated, role, signIn, sendEmailCode, verifyEmailCode } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -48,7 +47,6 @@ export default function Login() {
   const [codeEmail, setCodeEmail] = useState('');
   const [codeSending, setCodeSending] = useState(false);
   const [codeNotice, setCodeNotice] = useState('');
-  const [demoCode, setDemoCode] = useState('');
 
   const pageMessage = new URLSearchParams(location.search).get('message') || '';
 
@@ -72,12 +70,6 @@ export default function Login() {
     setTab(nextTab);
     setError('');
     setCodeNotice('');
-  };
-
-  const fillSampleAccount = (account) => {
-    setEmail(account.email);
-    setPassword(account.password);
-    setError('');
   };
 
   const handleSubmit = async (event) => {
@@ -115,10 +107,9 @@ export default function Login() {
     setError('');
     setCodeNotice('');
     try {
-      const result = await sendEmailCode(cleanEmail);
+      await sendEmailCode(cleanEmail);
       startCodeCooldown(codeCooldownKey('login', cleanEmail));
       setCodeEmail(cleanEmail);
-      setDemoCode(result?.demoCode || '');
       setCodeNotice(
         `If an account exists for ${cleanEmail}, we sent a ${EMAIL_OTP_LENGTH}-digit code. It expires in ${EMAIL_OTP_EXPIRY_MINUTES} minutes.`,
       );
@@ -240,7 +231,7 @@ export default function Login() {
                 </p>
               ) : null}
 
-              {!DEMO_MODE && !SUPABASE_CONFIGURED ? (
+              {!SUPABASE_CONFIGURED ? (
                 <div className="callout callout--danger" role="alert">
                   <AlertTriangle size={18} aria-hidden="true" />
                   <p>
@@ -343,47 +334,6 @@ export default function Login() {
                     </button>
                   </form>
 
-                  {DEMO_MODE && demoAccounts.length > 0 ? (
-                    <div className="demo-accounts">
-                      <div className="demo-accounts__head">
-                        <span className="sample-chip">Sample accounts</span>
-                        <p>
-                          Demo only — these are sample credentials, not real hospital
-                          accounts. Tap one to fill the form.
-                        </p>
-                      </div>
-
-                      <div className="demo-accounts__list">
-                        {demoAccounts.map((account) => (
-                          <button
-                            key={account.email}
-                            type="button"
-                            className={`demo-account${email === account.email ? ' is-selected' : ''}`}
-                            onClick={() => fillSampleAccount(account)}
-                            disabled={submitting}
-                          >
-                            <span className="demo-account__avatar" aria-hidden="true">
-                              <UserRound size={17} />
-                            </span>
-                            <span className="demo-account__info">
-                              <strong>{account.label}</strong>
-                              <small>
-                                {account.email} · {account.description}
-                              </small>
-                            </span>
-                            <span className="demo-account__use">
-                              {email === account.email ? 'Filled' : 'Use'}
-                            </span>
-                          </button>
-                        ))}
-                      </div>
-
-                      <p className="demo-accounts__password">
-                        Password for both:{' '}
-                        <code>{demoAccounts[0]?.password}</code>
-                      </p>
-                    </div>
-                  ) : null}
                 </div>
               ) : (
                 <div role="tabpanel" id="panel-code" aria-labelledby="tab-code" className="form-stack">
@@ -452,17 +402,11 @@ export default function Login() {
                         email={codeEmail}
                         purpose="login"
                         label="Verify and sign in"
-                        demoCode={demoCode}
                         onVerify={handleVerifyCode}
-                        onResend={async () => {
-                          const result = await sendEmailCode(codeEmail);
-                          setDemoCode(result?.demoCode || '');
-                          return result;
-                        }}
+                        onResend={() => sendEmailCode(codeEmail)}
                         onChangeEmail={() => {
                           setCodeStep('email');
                           setEmail(codeEmail);
-                          setDemoCode('');
                           setError('');
                           setCodeNotice('');
                         }}

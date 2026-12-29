@@ -1,21 +1,20 @@
 import { createClient } from '@supabase/supabase-js';
-import { DEMO_MODE, SUPABASE_ANON_KEY, SUPABASE_URL } from './config';
+import { SUPABASE_ANON_KEY, SUPABASE_URL } from './config';
 
 export const SUPABASE_CONFIGURED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
-export const supabase =
-  !DEMO_MODE && SUPABASE_CONFIGURED
-    ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-        auth: {
-          // Session survives page reloads (localStorage) and refreshes itself.
-          persistSession: true,
-          autoRefreshToken: true,
-          // Email confirmation / password-reset links land back in the app
-          // with tokens in the URL; Supabase exchanges them for a session.
-          detectSessionInUrl: true,
-        },
-      })
-    : null;
+export const supabase = SUPABASE_CONFIGURED
+  ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        // Session survives page reloads and refreshes itself.
+        persistSession: true,
+        autoRefreshToken: true,
+        // Email confirmation / password-reset links land back in the app
+        // with tokens in the URL; Supabase exchanges them for a session.
+        detectSessionInUrl: true,
+      },
+    })
+  : null;
 
 /** Absolute URL Supabase should send the browser back to after an email link. */
 export function authRedirectUrl(path = '/auth/callback') {

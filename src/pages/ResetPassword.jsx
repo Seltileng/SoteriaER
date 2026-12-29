@@ -5,7 +5,6 @@ import AuthLayout from '../components/AuthLayout';
 import PasswordField from '../components/PasswordField';
 import { useAuth } from '../context/AuthContext';
 import { PASSWORD_MIN_LENGTH } from '../lib/auth';
-import { DEMO_MODE } from '../lib/config';
 import { consumeAuthRedirect } from '../lib/supabase';
 
 export default function ResetPassword() {
@@ -18,8 +17,8 @@ export default function ResetPassword() {
   const [error, setError] = useState('');
   const [done, setDone] = useState(false);
 
-  // Live mode: the reset link creates a recovery session before landing here.
-  if (!initializing && !DEMO_MODE && !isAuthenticated) {
+  // The reset link creates a recovery session before landing here.
+  if (!initializing && !isAuthenticated) {
     return (
       <AuthLayout
         eyebrow="Reset password"
@@ -43,7 +42,7 @@ export default function ResetPassword() {
     );
   }
 
-  if (done && !DEMO_MODE) {
+  if (done) {
     return <Navigate to={consumeAuthRedirect('/profile')} replace />;
   }
 
@@ -60,13 +59,7 @@ export default function ResetPassword() {
     try {
       await resetPassword(password);
       setDone(true);
-      if (DEMO_MODE) {
-        // Sample mode signed the demo user out in demoResetPassword.
-        navigate('/login?message=' + encodeURIComponent('Password changed. Log in with your new password.'), {
-          replace: true,
-        });
-      }
-      // Live mode keeps the new session; the done branch redirects onward.
+      // The new session is kept; the done branch redirects onward.
     } catch (resetError) {
       setError(resetError?.message || 'Your password could not be changed. Please try again.');
       setSubmitting(false);
@@ -112,7 +105,7 @@ export default function ResetPassword() {
           {!submitting ? <ArrowRight size={18} aria-hidden="true" /> : null}
         </button>
 
-        {isRecovery && !DEMO_MODE ? (
+        {isRecovery ? (
           <button
             type="button"
             className="btn btn--quiet btn--full"

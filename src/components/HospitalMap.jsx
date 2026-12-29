@@ -22,7 +22,7 @@ function markerHtml(availability, isTop) {
   </div>`;
 }
 
-function buildPopup(hospital, availability, origin, sampleMode) {
+function buildPopup(hospital, availability) {
   const root = document.createElement('div');
   root.className = 'map-popup';
 
@@ -40,9 +40,7 @@ function buildPopup(hospital, availability, origin, sampleMode) {
 
   const meta = document.createElement('span');
   meta.className = 'map-popup__meta';
-  meta.textContent = `${formatDistance(hospital.distanceKm)} away${
-    sampleMode ? ' · Sample data' : ''
-  }`;
+  meta.textContent = `${formatDistance(hospital.distanceKm)} away`;
   root.appendChild(meta);
 
   const actions = document.createElement('div');
@@ -72,7 +70,6 @@ export default function HospitalMap({
   hospitals,
   userLocation,
   topId,
-  sampleMode = false,
   onSelect,
 }) {
   const containerRef = useRef(null);
@@ -181,7 +178,7 @@ export default function HospitalMap({
         zIndexOffset: isTop ? 600 : 0,
       });
 
-      const popup = buildPopup(hospital, availability, userLocation, sampleMode);
+      const popup = buildPopup(hospital, availability);
       popup
         .querySelector('.map-popup__details')
         ?.addEventListener('click', () => {
@@ -232,7 +229,7 @@ export default function HospitalMap({
     }
 
     window.requestAnimationFrame(() => map.invalidateSize());
-  }, [hospitals, topId, sampleMode, userLocation]);
+  }, [hospitals, topId, userLocation]);
 
   return (
     <div className="hospital-map">
@@ -244,7 +241,6 @@ export default function HospitalMap({
       />
 
       <div className="map-overlays-top">
-        {sampleMode ? <span className="map-sample-flag">Sample data</span> : null}
         {tileError ? (
           <div className="map-tile-warning" role="status">
             <WifiOff size={15} aria-hidden="true" />

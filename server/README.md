@@ -15,9 +15,8 @@ an alert is only `{ hospitalId, note }` (note ≤ 240 chars, optional).
    (tables `hospitals`, `profiles`, `alerts`, indexes, a trigger that
    refreshes `updated_at` on every update, and Row Level Security on all
    three tables with least-privilege policies).
-3. SQL Editor → run [`../supabase/seed.sql`](../supabase/seed.sql) for
-   clearly fictional sample hospitals (names and `+234 800 000 xxxx`
-   numbers are invented) plus one sample alert.
+3. Add real, verified hospitals through the admin page or `POST /api/admin/hospitals`
+   after creating an admin account. There is no seed data.
 
 ## 2. Create staff/admin users and link profiles
 
@@ -28,7 +27,7 @@ and admin. Then, in the SQL Editor (replace the UUIDs):
 -- staff linked to their hospital
 insert into public.profiles (user_id, role, hospital_id)
 values ('<staff-auth-user-uuid>', 'staff',
-        (select id from public.hospitals where name like 'Soteria Sample — Lagoon Road Hospital%'))
+        (select id from public.hospitals where name = '<hospital name>'))
 on conflict (user_id) do update
   set role = excluded.role, hospital_id = excluded.hospital_id;
 
@@ -42,7 +41,7 @@ on conflict (user_id) do update
 ### Or provision everything with your access token
 
 If `SUPABASE_ACCESS_TOKEN` (personal access token) is in the repo-root `.env`
-or `server/.env`, this applies both SQL files via the Supabase Management API
+or `server/.env`, this applies `supabase/schema.sql` via the Supabase Management API
 and generates `server/.env` (URL + service-role key) for you. Idempotent:
 
 ```bash
@@ -87,6 +86,7 @@ CORS.
 | `GET` | `/api/staff/hospital` | staff | The hospital linked to the caller. |
 | `PATCH` | `/api/staff/hospital` | staff | `{ accepting?, beds?, oxygen?, blood? }` booleans only; refreshes `updatedAt`. |
 | `GET` | `/api/staff/alerts` | staff | Alerts for the caller's hospital, newest first. |
+| `GET` | `/api/admin/hospitals` | admin | Full hospital list including unverified listings, sorted by name. |
 | `POST` | `/api/admin/hospitals` | admin | `{ name, phone, lat, lng, accepting?, beds?, oxygen?, blood?, verified? }`; coordinates must be inside Nigeria (lat 4–14, lng 2–15). |
 | `PATCH` | `/api/admin/hospitals/:id` | admin | Partial update of any hospital field. |
 | `DELETE` | `/api/admin/hospitals/:id` | admin | Deletes the hospital (alerts cascade). `204`. |

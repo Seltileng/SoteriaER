@@ -5,7 +5,6 @@ import AuthLayout from '../components/AuthLayout';
 import PasswordField from '../components/PasswordField';
 import { useAuth } from '../context/AuthContext';
 import { PASSWORD_MIN_LENGTH } from '../lib/auth';
-import { DEMO_MODE } from '../lib/config';
 import { codeCooldownKey, startCodeCooldown } from '../lib/otp';
 import { SUPABASE_CONFIGURED } from '../lib/supabase';
 
@@ -57,7 +56,6 @@ export default function SignUp() {
           state: {
             email: cleanEmail,
             from: location.state?.from,
-            demoCode: result?.demoCode,
           },
         });
       } else {
@@ -82,7 +80,7 @@ export default function SignUp() {
         </>
       }
     >
-      {!DEMO_MODE && !SUPABASE_CONFIGURED ? (
+      {!SUPABASE_CONFIGURED ? (
         <div className="callout callout--danger" role="alert">
           <AlertTriangle size={18} aria-hidden="true" />
           <p>

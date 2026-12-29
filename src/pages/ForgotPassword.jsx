@@ -4,7 +4,6 @@ import { AlertTriangle, ArrowRight, CheckCircle2, LoaderCircle, Mail } from 'luc
 import AuthLayout from '../components/AuthLayout';
 import EmailCodeForm from '../components/EmailCodeForm';
 import { useAuth } from '../context/AuthContext';
-import { DEMO_MODE } from '../lib/config';
 import { EMAIL_OTP_EXPIRY_MINUTES, EMAIL_OTP_LENGTH } from '../lib/auth';
 import { codeCooldownKey, startCodeCooldown } from '../lib/otp';
 
@@ -16,7 +15,6 @@ export default function ForgotPassword() {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [codeEmail, setCodeEmail] = useState('');
-  const [demoCode, setDemoCode] = useState('');
   const [error, setError] = useState('');
 
   const handleSubmit = async (event) => {
@@ -27,21 +25,13 @@ export default function ForgotPassword() {
       setError('Enter a valid email address.');
       return;
     }
-    if (DEMO_MODE) {
-      try {
-        window.sessionStorage.setItem('soteriaer_demo_reset_email', cleanEmail);
-      } catch {
-        // demoRequestPasswordReset stores the request itself.
-      }
-    }
     setSubmitting(true);
     setError('');
     try {
       // Same outcome whether or not the email is registered.
-      const result = await requestPasswordReset(cleanEmail);
+      await requestPasswordReset(cleanEmail);
       startCodeCooldown(codeCooldownKey('recovery', cleanEmail));
       setCodeEmail(cleanEmail);
-      setDemoCode(result?.demoCode || '');
       setSent(true);
     } catch {
       setError("We couldn't send the code. Check your connection and try again.");
@@ -59,9 +49,8 @@ export default function ForgotPassword() {
   };
 
   const handleResend = async () => {
-    const result = await requestPasswordReset(codeEmail);
-    if (DEMO_MODE) setDemoCode(result?.demoCode || '');
-    return result;
+    await requestPasswordReset(codeEmail);
+    return true;
   };
 
   return (
@@ -93,13 +82,11 @@ export default function ForgotPassword() {
             email={codeEmail}
             purpose="recovery"
             label="Verify and set new password"
-            demoCode={DEMO_MODE ? demoCode : null}
             onVerify={handleVerify}
             onResend={handleResend}
             onChangeEmail={() => {
               setSent(false);
               setEmail(codeEmail);
-              setDemoCode('');
               setError('');
             }}
             hint="Prefer a link? Open the reset link in your email instead."

@@ -32,7 +32,6 @@ export default function HospitalCard({
   hospital,
   rank,
   isTop = false,
-  sampleMode = false,
   origin = null,
   alerted = false,
   onAlert,
@@ -87,7 +86,6 @@ export default function HospitalCard({
               Not yet verified
             </span>
           )}
-          {sampleMode ? <span className="sample-chip">Sample data</span> : null}
         </div>
       </div>
 

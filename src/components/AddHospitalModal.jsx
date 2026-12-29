@@ -4,7 +4,6 @@ import {
   BadgeCheck,
   BedDouble,
   Droplet,
-  Info,
   LoaderCircle,
   Plus,
   Siren,
@@ -13,7 +12,6 @@ import {
 import Modal from './Modal';
 import ToggleSwitch from './ToggleSwitch';
 import { createAdminHospital } from '../lib/api';
-import { DEMO_MODE } from '../lib/config';
 
 const EMPTY_FORM = {
   name: '',
@@ -153,16 +151,6 @@ export default function AddHospitalModal({ open, onClose, onCreated, token }) {
       dismissible={!submitting}
     >
       <form className="form-stack" onSubmit={handleSubmit} noValidate>
-        {DEMO_MODE ? (
-          <div className="callout callout--sample">
-            <Info size={17} aria-hidden="true" />
-            <p>
-              <strong>Sample mode.</strong> This hospital is added only to the sample
-              data saved in this browser. It is not sent to a live service.
-            </p>
-          </div>
-        ) : null}
-
         <div className="form-grid">
           <div className="field field--full">
             <label htmlFor="add-hospital-name">Hospital name</label>

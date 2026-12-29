@@ -13,7 +13,6 @@ export default function EmailCodeForm({
   onVerify,
   onResend,
   onChangeEmail,
-  demoCode,
   hint,
   label = 'Verify',
 }) {
@@ -84,12 +83,6 @@ export default function EmailCodeForm({
           Enter the {EMAIL_OTP_LENGTH}-digit code sent to <strong>{email}</strong>
         </span>
       </p>
-
-      {demoCode ? (
-        <p className="demo-code" role="status">
-          Sample mode — no email is sent. Your code is <code>{demoCode}</code>
-        </p>
-      ) : null}
 
       <div className="field">
         <label htmlFor="email-code">Verification code</label>

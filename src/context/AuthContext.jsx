@@ -1,21 +1,4 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { DEMO_MODE } from '../lib/config';
-import { DEMO_SESSION_KEY, DEMO_ACCOUNTS } from '../lib/demoData';
-import {
-  DEMO_AUTH_EVENT,
-  demoConfirmPending,
-  demoGetSession,
-  demoIssueCode,
-  demoPeekCode,
-  demoRequestPasswordReset,
-  demoResendConfirmation,
-  demoResetPassword,
-  demoSignIn,
-  demoSignOut,
-  demoSignUp,
-  demoUpdateProfile,
-  demoVerifyCode,
-} from '../lib/demoBackend';
 import {
   SUPABASE_CONFIGURED,
   authRedirectUrl,
@@ -34,7 +17,6 @@ function mapSupabaseSession(session, profile) {
   if (!session) return null;
   return {
     ...session,
-    demo: false,
     profile: profile || null,
     user: {
       ...session.user,
@@ -51,25 +33,6 @@ function mapSupabaseSession(session, profile) {
   };
 }
 
-function mapDemoSession(session) {
-  if (!session) return null;
-  return {
-    ...session,
-    profile: {
-      user_id: session.user?.id,
-      role: session.user?.app_metadata?.role || session.user?.user_metadata?.role || 'user',
-      full_name: session.user?.user_metadata?.full_name || '',
-      phone: session.user?.user_metadata?.phone || null,
-    },
-    user: {
-      ...session.user,
-      role: session.user?.app_metadata?.role || session.user?.user_metadata?.role || 'user',
-      fullName: session.user?.user_metadata?.full_name || '',
-      phone: session.user?.user_metadata?.phone || null,
-    },
-  };
-}
-
 function requireSupabase() {
   if (!SUPABASE_CONFIGURED || !supabase) {
     throw new Error(
@@ -80,10 +43,8 @@ function requireSupabase() {
 }
 
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(() =>
-    DEMO_MODE ? mapDemoSession(demoGetSession()) : null,
-  );
-  const [initializing, setInitializing] = useState(!DEMO_MODE);
+  const [session, setSession] = useState(null);
+  const [initializing, setInitializing] = useState(true);
   const [isRecovery, setIsRecovery] = useState(false);
   const profileRequestRef = useRef(0);
 
@@ -118,19 +79,6 @@ export function AuthProvider({ children }) {
   );
 
   useEffect(() => {
-    if (DEMO_MODE) {
-      const sync = () => setSession(mapDemoSession(demoGetSession()));
-      const onStorage = (event) => {
-        if (event.key === DEMO_SESSION_KEY) sync();
-      };
-      window.addEventListener(DEMO_AUTH_EVENT, sync);
-      window.addEventListener('storage', onStorage);
-      return () => {
-        window.removeEventListener(DEMO_AUTH_EVENT, sync);
-        window.removeEventListener('storage', onStorage);
-      };
-    }
-
     if (!supabase) {
       setInitializing(false);
       return undefined;
@@ -164,8 +112,6 @@ export function AuthProvider({ children }) {
   const signUp = useCallback(async ({ fullName, email, password }) => {
     const cleanEmail = String(email || '').trim().toLowerCase();
     const cleanName = String(fullName || '').trim();
-    if (DEMO_MODE) return demoSignUp({ fullName: cleanName, email: cleanEmail, password });
-
     const client = requireSupabase();
     let result;
     try {
@@ -191,7 +137,6 @@ export function AuthProvider({ children }) {
 
   const resendConfirmation = useCallback(async (email) => {
     const cleanEmail = String(email || '').trim().toLowerCase();
-    if (DEMO_MODE) return demoResendConfirmation(cleanEmail);
     const client = requireSupabase();
     const { error } = await client.auth.resend({
       type: 'signup',
@@ -209,7 +154,6 @@ export function AuthProvider({ children }) {
    */
   const sendEmailCode = useCallback(async (email) => {
     const cleanEmail = String(email || '').trim().toLowerCase();
-    if (DEMO_MODE) return { demoCode: demoIssueCode(cleanEmail) };
     const client = requireSupabase();
     try {
       await client.auth.signInWithOtp({
@@ -235,13 +179,6 @@ export function AuthProvider({ children }) {
     if (cleanCode.length !== EMAIL_OTP_LENGTH) {
       throw new Error(`Enter the ${EMAIL_OTP_LENGTH}-digit code from your email.`);
     }
-    if (DEMO_MODE) {
-      const next = demoVerifyCode(cleanEmail, cleanCode, type);
-      if (type === 'recovery') return { recovery: true };
-      const mapped = mapDemoSession(next);
-      setSession(mapped);
-      return mapped;
-    }
     const client = requireSupabase();
     let result;
     try {
@@ -266,21 +203,7 @@ export function AuthProvider({ children }) {
     return mapped;
   }, [applySupabaseSession, fetchProfile]);
 
-  /** Sample mode only: simulate clicking the confirmation link. */
-  const confirmPendingDemo = useCallback(async (email) => {
-    if (!DEMO_MODE) return null;
-    const next = demoConfirmPending(email);
-    const mapped = mapDemoSession(next);
-    setSession(mapped);
-    return mapped;
-  }, []);
-
   const signIn = useCallback(async (email, password) => {
-    if (DEMO_MODE) {
-      const mapped = mapDemoSession(demoSignIn(email, password));
-      setSession(mapped);
-      return mapped;
-    }
     const client = requireSupabase();
     let result;
     try {
@@ -301,11 +224,6 @@ export function AuthProvider({ children }) {
 
   const signOut = useCallback(async () => {
     setIsRecovery(false);
-    if (DEMO_MODE) {
-      demoSignOut();
-      setSession(null);
-      return;
-    }
     if (supabase) {
       try {
         await supabase.auth.signOut();
@@ -323,7 +241,6 @@ export function AuthProvider({ children }) {
    */
   const requestPasswordReset = useCallback(async (email) => {
     const cleanEmail = String(email || '').trim().toLowerCase();
-    if (DEMO_MODE) return demoRequestPasswordReset(cleanEmail);
     const client = requireSupabase();
     try {
       await client.auth.resetPasswordForEmail(cleanEmail, {
@@ -336,25 +253,6 @@ export function AuthProvider({ children }) {
   }, []);
 
   const resetPassword = useCallback(async (newPassword) => {
-    if (DEMO_MODE) {
-      let email = '';
-      try {
-        email = window.sessionStorage.getItem('soteriaer_demo_reset_email') || '';
-      } catch {
-        email = '';
-      }
-      // Fall back to the most recently requested reset email.
-      if (!email) {
-        try {
-          const parsed = JSON.parse(localStorage.getItem('soteriaer_demo_reset_v1') || '{}');
-          email = Object.entries(parsed).find(([, v]) => v?.requested)?.[0] || '';
-        } catch {
-          email = '';
-        }
-      }
-      if (!email) throw new Error('This reset link is invalid or has expired. Request a new one.');
-      return demoResetPassword(email, newPassword);
-    }
     const client = requireSupabase();
     const { error } = await client.auth.updateUser({ password: newPassword });
     if (error) throw new Error(authErrorMessage(error, 'Your password could not be changed. Please try again.'));
@@ -365,11 +263,6 @@ export function AuthProvider({ children }) {
   const updateProfile = useCallback(async ({ fullName, phone }) => {
     const cleanName = String(fullName || '').trim();
     const cleanPhone = phone ? String(phone).trim() : null;
-    if (DEMO_MODE) {
-      const mapped = mapDemoSession(demoUpdateProfile({ fullName: cleanName, phone: cleanPhone }));
-      setSession(mapped);
-      return mapped.profile;
-    }
     const client = requireSupabase();
     const userId = session?.user?.id;
     if (!userId) throw new Error('Your session has expired. Please sign in again.');
@@ -395,14 +288,10 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(session),
       isRecovery,
       initializing,
-      demoMode: DEMO_MODE,
-      demoAccounts: DEMO_MODE ? DEMO_ACCOUNTS : [],
       signUp,
       resendConfirmation,
-      confirmPendingDemo,
       sendEmailCode,
       verifyEmailCode,
-      peekDemoCode: (email) => (DEMO_MODE ? demoPeekCode(email) : null),
       signIn,
       signOut,
       requestPasswordReset,
@@ -410,7 +299,7 @@ export function AuthProvider({ children }) {
       updateProfile,
       consumeAuthRedirect: () => consumeAuthRedirect(),
     }),
-    [session, initializing, isRecovery, signUp, resendConfirmation, confirmPendingDemo, sendEmailCode, verifyEmailCode, signIn, signOut, requestPasswordReset, resetPassword, updateProfile],
+    [session, initializing, isRecovery, signUp, resendConfirmation, sendEmailCode, verifyEmailCode, signIn, signOut, requestPasswordReset, resetPassword, updateProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
