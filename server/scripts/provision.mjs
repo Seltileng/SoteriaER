@@ -75,6 +75,8 @@ async function main() {
   console.log('Applied supabase/platform.sql');
   await runSql('demo.sql');
   console.log('Applied supabase/demo.sql');
+  await runSql('dataset.sql');
+  console.log('Applied supabase/dataset.sql');
 
   const keys = await api(`/projects/${ref}/api-keys`);
   // Legacy keys are JWTs whose payload carries the role; pick service_role,

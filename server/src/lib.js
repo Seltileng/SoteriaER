@@ -56,17 +56,19 @@ function toFiniteNumber(value) {
 
 /**
  * DB row (snake_case) -> public API shape (camelCase).
- * Exactly: id, name, phone, lat, lng, accepting, beds, oxygen, blood,
- * verified, isDemo, updatedAt, distanceKm, stale.
+ * Imported listings keep their dataset identity/location fields unchanged.
  */
 export function serializeHospital(row, origin = null, now = Date.now()) {
   const lat = toFiniteNumber(row.lat);
   const lng = toFiniteNumber(row.lng);
   const updatedAt = row.updated_at ?? row.updatedAt ?? null;
+  const storedDistance = toFiniteNumber(row.distance_km ?? row.distanceKm);
   const distance =
-    origin && lat != null && lng != null
-      ? haversineKm(origin.lat, origin.lng, lat, lng)
-      : null;
+    storedDistance != null
+      ? storedDistance
+      : origin && lat != null && lng != null
+        ? haversineKm(origin.lat, origin.lng, lat, lng)
+        : null;
 
   return {
     id: row.id != null ? String(row.id) : null,
@@ -80,6 +82,10 @@ export function serializeHospital(row, origin = null, now = Date.now()) {
     blood: Boolean(row.blood),
     verified: Boolean(row.verified),
     isDemo: Boolean(row.is_demo ?? row.isDemo),
+    country: row.country ? String(row.country) : null,
+    state: row.state_province ?? row.state ?? null,
+    emergencyNumber: row.emergency_number ?? row.emergencyNumber ?? null,
+    sourceId: row.source_id ?? row.sourceId ?? null,
     updatedAt,
     distanceKm: distance != null ? Math.round(distance * 100) / 100 : null,
     stale: isStale(updatedAt, now),
@@ -97,11 +103,15 @@ export function serializeAlert(row) {
 }
 
 /**
- * Public ranking: accepting first, then nearest first, then name.
- * (The frontend additionally marks stale "accepting" entries as Unconfirmed.)
+ * Public ranking: verified listings first, fresh verified statuses before
+ * stale/unverified ones, accepting before unavailable, then nearest/name.
  */
 export function sortPublicHospitals(hospitals) {
   return [...hospitals].sort((a, b) => {
+    if (a.verified !== b.verified) return a.verified ? -1 : 1;
+    const aFresh = a.verified && !a.stale;
+    const bFresh = b.verified && !b.stale;
+    if (aFresh !== bFresh) return aFresh ? -1 : 1;
     if (a.accepting !== b.accepting) return a.accepting ? -1 : 1;
     const da = a.distanceKm ?? Number.POSITIVE_INFINITY;
     const db = b.distanceKm ?? Number.POSITIVE_INFINITY;

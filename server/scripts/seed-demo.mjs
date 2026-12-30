@@ -139,16 +139,21 @@ async function upsertDemoHospitals(supabase, countries) {
   }));
 
   const names = rows.map((row) => row.name);
-  const existingNames = [];
+  const existing = [];
   for (let i = 0; i < names.length; i += 100) {
     const chunk = names.slice(i, i + 100);
-    const { data, error } = await supabase.from('hospitals').select('name').in('name', chunk);
+    const { data, error } = await supabase
+      .from('hospitals')
+      .select('id,name')
+      .in('name', chunk);
     if (error) throw error;
-    existingNames.push(...(data || []).map((row) => row.name));
+    existing.push(...(data || []));
   }
-  const existingSet = new Set(existingNames);
-  const toInsert = rows.filter((row) => !existingSet.has(row.name));
-  const toUpdate = rows.filter((row) => existingSet.has(row.name));
+  const existingByName = new Map(existing.map((row) => [row.name, row]));
+  const toInsert = rows.filter((row) => !existingByName.has(row.name));
+  const toUpdate = rows
+    .filter((row) => existingByName.has(row.name))
+    .map((row) => ({ ...row, id: existingByName.get(row.name).id }));
 
   for (let i = 0; i < toInsert.length; i += 100) {
     const chunk = toInsert.slice(i, i + 100);
@@ -157,7 +162,7 @@ async function upsertDemoHospitals(supabase, countries) {
   }
   for (let i = 0; i < toUpdate.length; i += 50) {
     const chunk = toUpdate.slice(i, i + 50);
-    const { error } = await supabase.from('hospitals').upsert(chunk, { onConflict: 'name' });
+    const { error } = await supabase.from('hospitals').upsert(chunk, { onConflict: 'id' });
     if (error) throw error;
   }
 

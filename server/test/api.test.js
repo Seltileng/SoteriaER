@@ -117,18 +117,19 @@ async function call(path, { method = 'GET', body, token, origin } = {}) {
   return { status: res.status, headers: res.headers, json: text ? JSON.parse(text) : null };
 }
 
-test('public hospitals: verified only, accepting first, then distance, stale >30min', async () => {
+test('public hospitals: verified only, fresh statuses first, accepting then distance, stale >30min', async () => {
   const { status, json } = await call('/api/hospitals?lat=6.5158&lng=3.3717');
   assert.equal(status, 200);
   assert.ok(Array.isArray(json));
   assert.deepEqual(
     json.map((h) => h.id),
-    ['here-accepting', 'stale-accepting', 'far-accepting', 'near-closed'],
+    ['here-accepting', 'far-accepting', 'near-closed', 'stale-accepting'],
   );
   const here = json[0];
   assert.deepEqual(Object.keys(here).sort(), [
-    'accepting', 'beds', 'blood', 'distanceKm', 'id', 'isDemo', 'lat', 'lng',
-    'name', 'oxygen', 'phone', 'stale', 'updatedAt', 'verified',
+    'accepting', 'beds', 'blood', 'country', 'distanceKm', 'emergencyNumber',
+    'id', 'isDemo', 'lat', 'lng', 'name', 'oxygen', 'phone', 'sourceId',
+    'stale', 'state', 'updatedAt', 'verified',
   ]);
   assert.equal(here.distanceKm, 0);
   assert.equal(here.stale, false);

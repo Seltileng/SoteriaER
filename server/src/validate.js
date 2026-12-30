@@ -41,6 +41,62 @@ export function parseCoordinateQuery(query) {
   return { lat: parsedLat, lng: parsedLng };
 }
 
+export function parseNearbyQuery(query) {
+  const q = query ?? {};
+  let bounds = null;
+  if (q.bounds !== undefined) {
+    if (typeof q.bounds !== 'string') fail('bounds must be south,west,north,east.');
+    const parts = q.bounds.split(',').map((part) => part.trim());
+    if (parts.length !== 4 || parts.some((part) => !part)) {
+      fail('bounds must be south,west,north,east.');
+    }
+    const [south, west, north, east] = parts.map(Number);
+    if (![south, west, north, east].every(Number.isFinite)) {
+      fail('bounds must be south,west,north,east.');
+    }
+    if (south < -90 || north > 90 || south > north) fail('bounds latitude is invalid.');
+    if (west < -180 || west > 180 || east < -180 || east > 180) fail('bounds longitude is invalid.');
+    bounds = { south, west, north, east };
+  }
+
+  const origin = parseCoordinateQuery(q);
+  if (!bounds && !origin) fail('Provide bounds or both lat and lng.');
+
+  let radiusM = null;
+  if (q.radiusKm !== undefined) {
+    if (typeof q.radiusKm !== 'string' || !q.radiusKm.trim()) {
+      fail('radiusKm must be a number.');
+    }
+    const radiusKm = Number(q.radiusKm);
+    if (!Number.isFinite(radiusKm) || radiusKm <= 0 || radiusKm > 20000) {
+      fail('radiusKm must be between 0 and 20000.');
+    }
+    radiusM = radiusKm * 1000;
+  } else if (!bounds && origin) {
+    radiusM = 250_000;
+  }
+
+  let page = 1;
+  if (q.page !== undefined) {
+    if (typeof q.page !== 'string' || !/^\d+$/.test(q.page.trim())) fail('page must be a positive integer.');
+    page = Number(q.page);
+    if (!Number.isSafeInteger(page) || page < 1) fail('page must be a positive integer.');
+  }
+  let pageSize = 100;
+  if (q.pageSize !== undefined) {
+    if (typeof q.pageSize !== 'string' || !/^\d+$/.test(q.pageSize.trim())) {
+      fail('pageSize must be an integer.');
+    }
+    pageSize = Number(q.pageSize);
+    // PostgREST caps a single RPC response at 1000 rows; keep pages at or
+    // below that so offset pagination never skips rows.
+    if (!Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > 1000) {
+      fail('pageSize must be between 1 and 1000.');
+    }
+  }
+  return { bounds, origin, radiusM, page, pageSize };
+}
+
 export function validateHospitalId(param) {
   const id = String(param ?? '').trim();
   if (!id || id.length > 64 || /\s/.test(id)) fail('A valid hospital id is required.');

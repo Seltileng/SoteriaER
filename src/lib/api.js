@@ -114,6 +114,54 @@ export async function fetchHospitals({ lat, lng, signal, token = null, demo = fa
   );
 }
 
+export async function fetchNearbyHospitals({
+  bounds,
+  lat,
+  lng,
+  radiusKm,
+  page = 1,
+  pageSize = 50,
+  signal,
+  token = null,
+  demo = false,
+} = {}) {
+  const query = new URLSearchParams();
+  if (
+    bounds &&
+    [bounds.south, bounds.west, bounds.north, bounds.east].every(Number.isFinite)
+  ) {
+    query.set(
+      'bounds',
+      `${bounds.south},${bounds.west},${bounds.north},${bounds.east}`,
+    );
+  }
+  if (Number.isFinite(lat) && Number.isFinite(lng)) {
+    query.set('lat', String(lat));
+    query.set('lng', String(lng));
+  }
+  if (Number.isFinite(radiusKm)) query.set('radiusKm', String(radiusKm));
+  query.set('page', String(page));
+  query.set('pageSize', String(pageSize));
+  if (demo) query.set('demo', '1');
+  const data = await apiRequest(`/api/hospitals/nearby?${query.toString()}`, {
+    signal,
+    token: token || undefined,
+  });
+  const hospitals = normalizeHospitals(data).filter(
+    (hospital) => hospital.isDemo === Boolean(demo),
+  );
+  const total = Number.isFinite(Number(data?.total))
+    ? Number(data.total)
+    : hospitals.length;
+  return {
+    hospitals,
+    page: Number(data?.page) || page,
+    pageSize: Number(data?.pageSize) || pageSize,
+    total,
+    hasMore: Boolean(data?.hasMore),
+  };
+}
+
 export async function sendAlert({ hospitalId, note, token = null, demo = false }) {
   const suffix = demo ? '?demo=1' : '';
   return apiRequest(`/api/alerts${suffix}`, {

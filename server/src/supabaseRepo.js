@@ -77,6 +77,35 @@ export function createSupabaseRepository(supabase) {
       return data ?? [];
     },
 
+    async listNearbyHospitals({
+      demo = false,
+      bounds = null,
+      origin = null,
+      radiusM = null,
+      page = 1,
+      pageSize = 100,
+    } = {}) {
+      const { data, error } = await supabase.rpc('nearby_hospitals', {
+        p_demo: Boolean(demo),
+        p_south: bounds?.south ?? null,
+        p_west: bounds?.west ?? null,
+        p_north: bounds?.north ?? null,
+        p_east: bounds?.east ?? null,
+        p_lat: origin?.lat ?? null,
+        p_lng: origin?.lng ?? null,
+        p_radius_m: radiusM,
+        p_limit: pageSize,
+        p_offset: (page - 1) * pageSize,
+      });
+      if (error) unwrap({ error });
+      const rows = data ?? [];
+      const total = rows.length > 0 ? Number(rows[0].total_count) : 0;
+      return {
+        rows: rows.map(({ total_count: _total, ...row }) => row),
+        total,
+      };
+    },
+
     async listAllHospitals() {
       const { data, error } = await supabase
         .from('hospitals')

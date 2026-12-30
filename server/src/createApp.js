@@ -17,6 +17,7 @@ import {
 } from './lib.js';
 import {
   parseCoordinateQuery,
+  parseNearbyQuery,
   validateAlert,
   validateCreateHospital,
   validateHospitalId,
@@ -125,6 +126,27 @@ export function createApp({
         .filter((row) => row.verified && isDemoRow(row) === demoMode)
         .map((row) => serializeHospital(row, origin));
       res.json(sortPublicHospitals(hospitals));
+    }),
+  );
+
+  app.get(
+    '/api/hospitals/nearby',
+    optionalAuth,
+    asyncHandler(async (req, res) => {
+      const params = parseNearbyQuery(req.query);
+      const demoMode = Boolean(req.profile?.is_demo) || wantsDemoMode(req);
+      const result = await repository.listNearbyHospitals({
+        ...params,
+        demo: demoMode,
+      });
+      const hospitals = result.rows.map((row) => serializeHospital(row, params.origin));
+      res.json({
+        hospitals,
+        page: params.page,
+        pageSize: params.pageSize,
+        total: result.total,
+        hasMore: params.page * params.pageSize < result.total,
+      });
     }),
   );
 

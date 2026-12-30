@@ -6,6 +6,7 @@ import {
   Check,
   Clock3,
   Droplet,
+  MapPin,
   Navigation,
   PhoneCall,
   ShieldAlert,
@@ -38,11 +39,15 @@ export default function HospitalCard({
 }) {
   const headingId = useId();
   const availability = availabilityOf(hospital);
+  const isUnknown = availability === 'unknown';
   const isDemo = Boolean(hospital.isDemo);
-  const phoneHref = isDemo ? '' : telHref(hospital.phone);
-  const updatedLabel = hospital.updatedAt
-    ? `${hospital.stale ? 'Last confirmed' : 'Updated'} ${formatRelativeTime(hospital.updatedAt)}`
-    : 'Update time unknown';
+  const phoneHref = isDemo ? '' : telHref(hospital.phone || hospital.emergencyNumber);
+  const address = [hospital.state, hospital.country].filter(Boolean).join(', ');
+  const updatedLabel = isUnknown
+    ? `Listed ${formatRelativeTime(hospital.updatedAt)}`
+    : hospital.updatedAt
+      ? `${hospital.stale ? 'Last confirmed' : 'Updated'} ${formatRelativeTime(hospital.updatedAt)}`
+      : 'Update time unknown';
 
   return (
     <article
@@ -89,10 +94,21 @@ export default function HospitalCard({
           ) : (
             <span className="unverified-tag">
               <ShieldAlert size={15} aria-hidden="true" />
-              Not yet verified
+              Listed, availability unknown
             </span>
           )}
         </div>
+        {address ? (
+          <p className="hospital-card__address">
+            <MapPin size={14} aria-hidden="true" />
+            <span>{address}</span>
+          </p>
+        ) : null}
+        {!isDemo && hospital.emergencyNumber ? (
+          <p className="hospital-card__emergency">
+            Emergency number: {hospital.emergencyNumber}
+          </p>
+        ) : null}
       </div>
 
       {isDemo ? (
@@ -108,25 +124,31 @@ export default function HospitalCard({
           return (
             <div
               key={key}
-              className={`capability-tile ${available ? 'is-available' : 'is-unavailable'}`}
+              className={`capability-tile ${
+                isUnknown
+                  ? 'is-unknown'
+                  : available
+                    ? 'is-available'
+                    : 'is-unavailable'
+              }`}
             >
               <div className="capability-tile__head">
                 <Icon size={16} aria-hidden="true" />
                 <span>{label}</span>
               </div>
               <div className="capability-tile__value">
-                {available ? 'Available' : 'Unavailable'}
+                {isUnknown ? 'Unknown' : available ? 'Available' : 'Unavailable'}
               </div>
             </div>
           );
         })}
       </div>
 
-      <p className={`hospital-card__updated${hospital.stale ? ' is-stale' : ''}`}>
+      <p className={`hospital-card__updated${!isUnknown && hospital.stale ? ' is-stale' : ''}`}>
         <Clock3 size={15} aria-hidden="true" />
         <span>
           {updatedLabel}
-          {hospital.stale ? ' · call ahead to confirm' : ''}
+          {!isUnknown && hospital.stale ? ' · call ahead to confirm' : ''}
         </span>
       </p>
 
@@ -174,11 +196,18 @@ export default function HospitalCard({
           type="button"
           className={`btn ${alerted ? 'btn--alert-sent' : 'btn--alert'}`}
           onClick={() => onAlert?.(hospital)}
-          disabled={alerted}
+          disabled={alerted || !hospital.verified}
+          title={
+            !hospital.verified
+              ? 'Alerts are disabled for unverified listings'
+              : undefined
+          }
           aria-label={
-            alerted
-              ? `Alert already sent to ${hospital.name}`
-              : `Alert hospital: ${hospital.name}`
+            !hospital.verified
+              ? `Alerts are unavailable for unverified listing ${hospital.name}`
+              : alerted
+                ? `Alert already sent to ${hospital.name}`
+                : `Alert hospital: ${hospital.name}`
           }
         >
           {alerted ? (
@@ -186,7 +215,11 @@ export default function HospitalCard({
           ) : (
             <BellRing size={17} aria-hidden="true" />
           )}
-          {alerted ? 'Alert sent' : 'Alert hospital'}
+          {!hospital.verified
+            ? 'Alert unavailable'
+            : alerted
+              ? 'Alert sent'
+              : 'Alert hospital'}
         </button>
       </div>
     </article>

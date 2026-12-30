@@ -42,8 +42,22 @@ export function formatDistance(km) {
   return `${Math.round(value)} km`;
 }
 
+/**
+ * Extract the first dialable token. Dataset emergency numbers can be display
+ * strings like "112 / 15 (Amb) / 17 (Police)"; the raw value stays on screen,
+ * while the call action uses the first number.
+ */
+export function dialableNumber(value) {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  const first = raw.split('/')[0].trim();
+  const match = first.match(/\+?\d[\d\s().-]*/);
+  if (!match) return '';
+  return match[0].replace(/[^\d+]/g, '');
+}
+
 export function telHref(phone) {
-  const cleaned = String(phone || '').replace(/[^\d+]/g, '');
+  const cleaned = dialableNumber(phone) || String(phone || '').replace(/[^\d+]/g, '');
   return cleaned ? `tel:${cleaned}` : '';
 }
 

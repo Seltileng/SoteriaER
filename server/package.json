@@ -11,7 +11,8 @@
     "test": "node --test",
     "provision": "node scripts/provision.mjs",
     "seed:demo": "node scripts/seed-demo.mjs",
-    "remove:demo": "node scripts/remove-demo.mjs"
+    "remove:demo": "node scripts/remove-demo.mjs",
+    "import:hospitals": "node scripts/import-hospitals.mjs"
   },
   "engines": {
     "node": "22.x"

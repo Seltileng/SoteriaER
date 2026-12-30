@@ -42,7 +42,7 @@ import {
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
 import { REFRESH_INTERVAL_MS } from '../lib/config';
-import { fetchHospitals } from '../lib/api';
+import { fetchNearbyHospitals } from '../lib/api';
 import { reverseGeocode, searchPlaces } from '../lib/geocode';
 import {
   emergencyInfoForCountry,
@@ -58,7 +58,9 @@ import { formatRelativeTime } from '../lib/format';
 
 const HospitalMap = lazy(() => import('../components/HospitalMap'));
 
-const CACHE_KEY = 'soteriaer_hospital_cache_v1';
+const CACHE_KEY = 'soteriaer_hospital_cache_v2';
+const NEARBY_RADIUS_KM = 500;
+const NEARBY_PAGE_SIZE = 50;
 const ALERTED_KEY = 'soteriaer_alerted_hospitals_v1';
 const MAX_CACHE_AGE_MS = 24 * 60 * 60 * 1000;
 
@@ -295,6 +297,10 @@ export default function Home() {
 
   const [status, setStatus] = useState('idle');
   const [hospitals, setHospitals] = useState([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [totalCount, setTotalCount] = useState(0);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState(null);
   const [meta, setMeta] = useState({
     lastUpdated: null,
@@ -329,7 +335,7 @@ export default function Home() {
   const ranked = useMemo(() => rankHospitals(hospitals), [hospitals]);
   const summary = useMemo(() => summarizeHospitals(ranked), [ranked]);
   const topRecommended = useMemo(
-    () => ranked.find((hospital) => hospital.accepting) || null,
+    () => ranked.find((hospital) => hospital.verified && hospital.accepting) || null,
     [ranked],
   );
 
@@ -346,6 +352,9 @@ export default function Home() {
       setStatus('loading');
       setLoadError(null);
       setHospitals([]);
+      setPage(1);
+      setHasMore(false);
+      setTotalCount(0);
       setMeta({
         lastUpdated: null,
         fromCache: false,
@@ -358,14 +367,18 @@ export default function Home() {
     }
 
     try {
-      const list = await fetchHospitals({
+      const result = await fetchNearbyHospitals({
         lat: activeQuery.lat,
         lng: activeQuery.lng,
+        radiusKm: NEARBY_RADIUS_KM,
+        page: 1,
+        pageSize: NEARBY_PAGE_SIZE,
         signal: controller.signal,
         demo: demoMode,
         token: authToken,
       });
       if (seq !== requestSeqRef.current) return;
+      const list = result.hospitals;
 
       const withDistances = list.map((hospital) => {
         if (Number.isFinite(hospital.distanceKm)) return hospital;
@@ -403,6 +416,9 @@ export default function Home() {
       topRef.current = topSnapshot(rankedNow[0]);
       writeCache(activeQuery, withDistances, demoMode);
       setHospitals(withDistances);
+      setPage(1);
+      setHasMore(result.hasMore);
+      setTotalCount(result.total);
       setStatus('success');
       setLoadError(null);
       setMeta({
@@ -424,6 +440,9 @@ export default function Home() {
           const cachedList = cachedHospitalsFor(cached);
           topRef.current = topSnapshot(rankHospitals(cachedList)[0]);
           setHospitals(cachedList);
+          setPage(1);
+          setHasMore(false);
+          setTotalCount(cachedList.length);
           setStatus('success');
           setLoadError(null);
           setMeta({
@@ -447,6 +466,39 @@ export default function Home() {
       }
     }
   }, [demoMode, authToken]);
+
+  const loadMoreHospitals = useCallback(async () => {
+    if (!query || loadingMore || !hasMore) return;
+    const nextPage = page + 1;
+    setLoadingMore(true);
+    try {
+      const result = await fetchNearbyHospitals({
+        lat: query.lat,
+        lng: query.lng,
+        radiusKm: NEARBY_RADIUS_KM,
+        page: nextPage,
+        pageSize: NEARBY_PAGE_SIZE,
+        demo: demoMode,
+        token: authToken,
+      });
+      setHospitals((previous) => {
+        const byId = new Map(previous.map((hospital) => [hospital.id, hospital]));
+        result.hospitals.forEach((hospital) => byId.set(hospital.id, hospital));
+        return [...byId.values()];
+      });
+      setPage(nextPage);
+      setHasMore(result.hasMore);
+      setTotalCount(result.total);
+    } catch (error) {
+      setMeta((previous) => ({
+        ...previous,
+        refreshError:
+          error?.message || 'Could not load more hospitals. Please try again.',
+      }));
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [query, loadingMore, hasMore, page, demoMode, authToken]);
 
   // Detect whether a signed-in account is a demo account. Supabase is
   // imported lazily so the public search stays light.
@@ -722,7 +774,14 @@ export default function Home() {
   }, []);
 
   const handleMapSelect = useCallback(
-    (hospitalId) => {
+    (hospitalId, hospital) => {
+      setHospitals((previous) => {
+        if (!hospital) return previous;
+        if (previous.some((item) => String(item.id) === String(hospitalId))) {
+          return previous;
+        }
+        return [...previous, hospital];
+      });
       focusHospital(hospitalId);
     },
     [focusHospital],
@@ -972,8 +1031,13 @@ export default function Home() {
                             <i aria-hidden="true" />
                             {summary.closed} not accepting
                           </span>
+                          <span className="summary-chip summary-chip--unknown">
+                            <i aria-hidden="true" />
+                            {summary.unknown} availability unknown
+                          </span>
                           <span className="summary-order">
-                            Accepting first, then nearest
+                            Verified fresh statuses first · showing {ranked.length}
+                            {totalCount > ranked.length ? ` of ${totalCount}` : ''} nearby
                           </span>
                         </>
                       ) : (
@@ -1194,12 +1258,12 @@ export default function Home() {
                     <h3>
                       {demoMode
                         ? `No demo hospitals near ${locationText}`
-                        : `No verified hospitals near ${locationText}`}
+                        : `No listed hospitals within ${NEARBY_RADIUS_KM} km of ${locationText}`}
                     </h3>
                     <p>
                       {demoMode
                         ? 'Demo mode only lists seeded demo hospitals, which are not real hospitals. Turn off demo mode to search real listings.'
-                        : 'SoteriaER has no verified hospital listings near this location. Search another city or address, or call your local emergency number now if this is an emergency.'}
+                        : 'No verified or directory-listed hospitals were found in this radius. Search another city or address, or call your local emergency number now if this is an emergency.'}
                     </p>
                     <div className="state-panel__actions">
                       <button
@@ -1235,13 +1299,17 @@ export default function Home() {
                           <div>
                             <strong>
                               {summary.unconfirmed > 0
-                                ? 'No hospital has confirmed it is accepting emergencies.'
-                                : 'No hospital in this list is accepting emergencies.'}
+                                ? 'No verified hospital has confirmed it is accepting emergencies.'
+                                : summary.unknown > 0
+                                  ? 'No verified hospital here has a known availability status.'
+                                  : 'No hospital in this list is accepting emergencies.'}
                             </strong>
                             <p>
                               {summary.unconfirmed > 0
                                 ? `The options marked Unconfirmed last reported accepting patients. Call before you travel, or call ${primaryEmergency || 'your local emergency number'}.`
-                                : `Call ${primaryEmergency || 'your local emergency number'} now. You can still call hospitals below directly.`}
+                                : summary.unknown > 0
+                                  ? `Listings marked “Listed, availability unknown” are unverified directory entries. Call ahead, or call ${primaryEmergency || 'your local emergency number'} if this is an emergency.`
+                                  : `Call ${primaryEmergency || 'your local emergency number'} now. You can still call hospitals below directly.`}
                             </p>
                           </div>
                         </div>
@@ -1261,12 +1329,28 @@ export default function Home() {
                         ))}
                       </div>
 
+                      {hasMore ? (
+                        <div className="load-more">
+                          <button
+                            type="button"
+                            className="btn btn--outline"
+                            onClick={loadMoreHospitals}
+                            disabled={loadingMore}
+                          >
+                            {loadingMore ? (
+                              <LoaderCircle className="spin" size={16} aria-hidden="true" />
+                            ) : null}
+                            {loadingMore
+                              ? 'Loading more…'
+                              : `Load more hospitals${totalCount > ranked.length ? ` (${totalCount - ranked.length} remaining)` : ''}`}
+                          </button>
+                        </div>
+                      ) : null}
+
                       <p className="list-footnote">
                         <Info size={16} aria-hidden="true" />
                         <span>
-                          Statuses are reported by hospital staff and can change
-                          quickly. Call ahead before you travel. Sending an alert
-                          does not reserve a bed.
+                          Statuses are reported by hospital staff and can change quickly. Unverified directory listings have unknown availability and cannot receive alerts. Call ahead before you travel. Sending an alert does not reserve a bed.
                         </span>
                       </p>
                     </div>
@@ -1277,10 +1361,12 @@ export default function Home() {
                       {showMap ? (
                         <Suspense fallback={<MapSkeleton />}>
                           <HospitalMap
-                            hospitals={ranked}
-                            userLocation={query}
+                            query={query}
+                            demo={demoMode}
+                            token={authToken}
                             topId={topRecommended?.id || null}
                             onSelect={handleMapSelect}
+                            refreshKey={meta.lastUpdated}
                           />
                         </Suspense>
                       ) : null}

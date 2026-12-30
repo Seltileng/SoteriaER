@@ -25,6 +25,11 @@ export function normalizeHospital(raw, now = Date.now()) {
   const computedStale =
     Number.isFinite(updatedMs) && now - updatedMs > STALE_AFTER_MINUTES * 60_000;
 
+  const emergencyNumber = source.emergencyNumber ?? source.emergency_number ?? '';
+  const country = source.country ?? '';
+  const state = source.state ?? source.state_province ?? '';
+  const sourceId = source.sourceId ?? source.source_id ?? null;
+
   return {
     id:
       source.id != null
@@ -32,6 +37,10 @@ export function normalizeHospital(raw, now = Date.now()) {
         : `${String(source.name || 'hospital')}-${lat ?? 'x'}-${lng ?? 'x'}`,
     name: source.name ? String(source.name) : 'Unnamed hospital',
     phone: source.phone ? String(source.phone) : '',
+    emergencyNumber: emergencyNumber ? String(emergencyNumber) : '',
+    country: country ? String(country) : '',
+    state: state ? String(state) : '',
+    sourceId: sourceId != null ? String(sourceId) : null,
     lat,
     lng,
     accepting: toBool(source.accepting),
@@ -84,22 +93,37 @@ export function normalizeAlerts(payload) {
 }
 
 /**
- * - "accepting":   confirmed by a recent staff update
- * - "unconfirmed": staff previously said accepting, but the update is stale
- * - "closed":      not accepting emergencies (fresh or stale)
+ * - "accepting":   verified and confirmed by a recent staff update
+ * - "unconfirmed": verified accepting, but the update is stale
+ * - "closed":      verified, not accepting emergencies
+ * - "unknown":     listed import, not yet verified / availability unknown
  */
 export function availabilityOf(hospital) {
+  if (!hospital.verified) return 'unknown';
   if (!hospital.accepting) return 'closed';
   return hospital.stale ? 'unconfirmed' : 'accepting';
+}
+
+export function markerStatusOf(hospital) {
+  if (!hospital.verified) return 'unknown';
+  return hospital.accepting && !hospital.stale ? 'available' : 'unavailable';
 }
 
 export const AVAILABILITY_LABEL = {
   accepting: 'Accepting emergencies',
   unconfirmed: 'Unconfirmed',
   closed: 'Not accepting',
+  unknown: 'Listed, availability unknown',
+};
+
+export const MAP_STATUS_LABEL = {
+  available: 'Verified and available',
+  unavailable: 'Verified and unavailable',
+  unknown: 'Listed, availability unknown',
 };
 
 function rankBucket(hospital) {
+  if (!hospital.verified) return 3;
   if (hospital.accepting && !hospital.stale) return 0;
   if (hospital.accepting && hospital.stale) return 1;
   return 2;
@@ -110,8 +134,9 @@ function numericDistance(hospital) {
 }
 
 /**
- * Confirmed-accepting hospitals first, then unconfirmed ones, then hospitals
- * that are not accepting. Each group is sorted by distance, nearest first.
+ * Verified hospitals with fresh statuses first, then stale/verified ones,
+ * verified unavailable, and finally listed unknown listings. Each group is
+ * sorted by distance, nearest first.
  */
 export function rankHospitals(hospitals) {
   return [...hospitals].sort((a, b) => {
@@ -131,6 +156,6 @@ export function summarizeHospitals(ranked) {
       summary[availabilityOf(hospital)] += 1;
       return summary;
     },
-    { accepting: 0, unconfirmed: 0, closed: 0 },
+    { accepting: 0, unconfirmed: 0, closed: 0, unknown: 0 },
   );
 }
