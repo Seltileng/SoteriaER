@@ -127,8 +127,8 @@ test('public hospitals: verified only, accepting first, then distance, stale >30
   );
   const here = json[0];
   assert.deepEqual(Object.keys(here).sort(), [
-    'accepting', 'beds', 'blood', 'distanceKm', 'id', 'lat', 'lng', 'name',
-    'oxygen', 'phone', 'stale', 'updatedAt', 'verified',
+    'accepting', 'beds', 'blood', 'distanceKm', 'id', 'isDemo', 'lat', 'lng',
+    'name', 'oxygen', 'phone', 'stale', 'updatedAt', 'verified',
   ]);
   assert.equal(here.distanceKm, 0);
   assert.equal(here.stale, false);
@@ -243,9 +243,26 @@ test('admin: list, create, patch, delete; staff forbidden; validation', async ()
   const badCoords = await call('/api/admin/hospitals', {
     method: 'POST',
     token: 'admin-token',
-    body: { name: 'X Hospital', phone: '+234 800 000 9999', lat: 50, lng: 3.3 },
+    body: { name: 'X Hospital', phone: '+234 800 000 9999', lat: 91, lng: 3.3 },
   });
   assert.equal(badCoords.status, 400);
+  const badLng = await call('/api/admin/hospitals', {
+    method: 'POST',
+    token: 'admin-token',
+    body: { name: 'X Hospital', phone: '+234 800 000 9999', lat: 50, lng: 181 },
+  });
+  assert.equal(badLng.status, 400);
+  const london = await call('/api/admin/hospitals', {
+    method: 'POST',
+    token: 'admin-token',
+    body: { name: 'Worldwide Test Hospital', phone: '+44 20 0000 0000', lat: 51.5074, lng: -0.1278 },
+  });
+  assert.equal(london.status, 201);
+  assert.equal(london.json.lat, 51.5074);
+  await call(`/api/admin/hospitals/${london.json.id}`, {
+    method: 'DELETE',
+    token: 'admin-token',
+  });
 
   const created = await call('/api/admin/hospitals', {
     method: 'POST',

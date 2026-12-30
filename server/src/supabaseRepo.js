@@ -35,6 +35,7 @@ const DOCTOR_COLUMNS = [
   'credential_id',
   'reviewed_at',
   'reviewed_by',
+  'is_demo',
 ];
 
 function pickDoctorPatch(patch) {
@@ -127,10 +128,10 @@ export function createSupabaseRepository(supabase) {
       return Boolean(data);
     },
 
-    async createAlert({ hospital_id, note }) {
+    async createAlert({ hospital_id, note, is_demo = false }) {
       const { data, error } = await supabase
         .from('alerts')
-        .insert({ hospital_id, note })
+        .insert({ hospital_id, note, is_demo: Boolean(is_demo) })
         .select('*')
         .single();
       if (error) unwrap({ error });
@@ -181,6 +182,7 @@ export function createSupabaseRepository(supabase) {
           user_id: userId,
           version: row.version,
           accepted_at: row.accepted_at || new Date().toISOString(),
+          is_demo: Boolean(row.is_demo),
         })
         .select('*')
         .single();

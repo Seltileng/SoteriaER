@@ -203,7 +203,7 @@ export default function Login() {
               <Info size={17} aria-hidden="true" />
               <p>
                 An alert is a heads-up, not a bed reservation. Patients are still
-                asked to call ahead or call 112.
+                asked to call ahead or call their local emergency number.
               </p>
             </div>
           </div>

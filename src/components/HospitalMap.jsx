@@ -14,7 +14,8 @@ const OSM_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const OSM_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
 
-const NIGERIA_CENTER = [9.082, 8.6753];
+const WORLD_CENTER = [20, 0];
+const WORLD_ZOOM = 2;
 
 function markerHtml(availability, isTop) {
   return `<div class="map-pin map-pin--${availability}${isTop ? ' map-pin--top' : ''}">
@@ -38,6 +39,13 @@ function buildPopup(hospital, availability) {
   name.textContent = hospital.name;
   root.appendChild(name);
 
+  if (hospital.isDemo) {
+    const demo = document.createElement('span');
+    demo.className = 'map-popup__demo';
+    demo.textContent = 'Demo, not a real hospital';
+    root.appendChild(demo);
+  }
+
   const meta = document.createElement('span');
   meta.className = 'map-popup__meta';
   meta.textContent = `${formatDistance(hospital.distanceKm)} away`;
@@ -46,7 +54,7 @@ function buildPopup(hospital, availability) {
   const actions = document.createElement('div');
   actions.className = 'map-popup__actions';
 
-  const callHref = telHref(hospital.phone);
+  const callHref = hospital.isDemo ? '' : telHref(hospital.phone);
   if (callHref) {
     const call = document.createElement('a');
     call.className = 'map-popup__call';
@@ -92,11 +100,11 @@ export default function HospitalMap({
       zoomControl: false,
       attributionControl: true,
       scrollWheelZoom: false,
-      minZoom: 5,
+      minZoom: 2,
       maxZoom: 18,
     });
     map.attributionControl.setPrefix('');
-    map.setView(NIGERIA_CENTER, 6);
+    map.setView(WORLD_CENTER, WORLD_ZOOM);
 
     L.control.zoom({ position: 'topright' }).addTo(map);
 
@@ -217,9 +225,9 @@ export default function HospitalMap({
     }
 
     if (points.length === 0) {
-      map.setView(NIGERIA_CENTER, 6);
+      map.setView(WORLD_CENTER, WORLD_ZOOM);
     } else if (points.length === 1) {
-      map.setView(points[0], 13);
+      map.setView(points[0], 11);
     } else {
       map.fitBounds(L.latLngBounds(points), {
         paddingTopLeft: [44, 70],
@@ -237,7 +245,7 @@ export default function HospitalMap({
         ref={containerRef}
         className="leaflet-map"
         role="region"
-        aria-label={`Map of ${hospitals.length} nearby hospitals. Use the list for full details.`}
+        aria-label={`Map of ${hospitals.length} nearby ${hospitals.some((h) => h.isDemo) ? 'demo ' : ''}hospitals. Use the list for full details.`}
       />
 
       <div className="map-overlays-top">

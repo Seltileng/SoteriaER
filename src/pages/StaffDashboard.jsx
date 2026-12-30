@@ -161,6 +161,7 @@ function DashboardSkeleton() {
 
 export default function StaffDashboard() {
   const { token, user } = useAuth();
+  const isDemo = Boolean(user?.isDemo);
   const online = useOnlineStatus();
 
   const [hospital, setHospital] = useState(null);
@@ -416,7 +417,12 @@ export default function StaffDashboard() {
                     <span className="status-pill__dot" aria-hidden="true" />
                     {statusCopyFor(hospital)}
                   </span>
-                  {hospital.verified ? (
+                  {isDemo ? (
+                    <span className="demo-tag">
+                      <ShieldAlert size={15} aria-hidden="true" />
+                      Demo, not a real hospital
+                    </span>
+                  ) : hospital.verified ? (
                     <span className="verified-tag">
                       <BadgeCheck size={15} aria-hidden="true" />
                       Verified listing
@@ -449,6 +455,17 @@ export default function StaffDashboard() {
                 Reload
               </button>
             </div>
+
+            {isDemo ? (
+              <div className="demo-banner" role="status">
+                <Info size={18} aria-hidden="true" />
+                <p>
+                  <strong>Demo hospital account:</strong> these statuses are sample
+                  test data for a made-up hospital. Alerts created here stay inside
+                  demo data and never reach real people.
+                </p>
+              </div>
+            ) : null}
 
             {!online ? (
               <div className="freshness-banner" role="status">

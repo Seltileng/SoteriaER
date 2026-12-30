@@ -15,16 +15,21 @@ export function recordConsent(token, version = '2026-12-29') {
 }
 
 // Public
-export function fetchDoctors({ q = '', specialty = '', signal } = {}) {
+export function fetchDoctors({ q = '', specialty = '', signal, token = null, demo = false } = {}) {
   const query = new URLSearchParams();
   if (q) query.set('q', q);
   if (specialty) query.set('specialty', specialty);
+  if (demo) query.set('demo', '1');
   const suffix = query.toString() ? `?${query.toString()}` : '';
-  return apiRequest(`/api/doctors${suffix}`, { signal });
+  return apiRequest(`/api/doctors${suffix}`, { signal, token: token || undefined });
 }
 
-export function fetchDoctorAvailability(doctorId, signal) {
-  return apiRequest(`/api/doctors/${encodeURIComponent(doctorId)}/availability`, { signal });
+export function fetchDoctorAvailability(doctorId, { signal, token = null, demo = false } = {}) {
+  const suffix = demo ? '?demo=1' : '';
+  return apiRequest(`/api/doctors/${encodeURIComponent(doctorId)}/availability${suffix}`, {
+    signal,
+    token: token || undefined,
+  });
 }
 
 export function fetchCauses(signal) {

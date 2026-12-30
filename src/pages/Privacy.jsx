@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
 import SiteHeader from '../components/SiteHeader';
-import { EMERGENCY_HREF, EMERGENCY_NUMBER } from '../lib/config';
 
 export default function Privacy() {
   return (
@@ -95,7 +94,7 @@ export default function Privacy() {
         <p className="privacy__back">
           <Link to="/">Back to hospital search</Link>
           {' · '}
-          <a href={EMERGENCY_HREF}>Emergency? Call {EMERGENCY_NUMBER}</a>
+          <Link to="/">Local emergency numbers</Link>
         </p>
       </main>
     </div>

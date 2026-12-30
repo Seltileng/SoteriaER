@@ -1,0 +1,4280 @@
+{
+  "meta": {
+    "count": 249,
+    "generated": "2026-12-30",
+    "coordinateSources": [
+      "Natural Earth populated places (public domain)",
+      "Photon OSM geocoder for missing capitals",
+      "restcountries country centroids as fallback"
+    ],
+    "emergencySources": [
+      "Richbay emergency numbers (CC BY 4.0, https://richbay.org/emergency/) for 51 countries with official government sources",
+      "WorldHotlines dataset (https://worldhotlines.org/) for remaining countries; only rows with a source URL or authority verification are marked verified"
+    ],
+    "note": "Unverified numbers are candidate entries for display with an explicit warning and must be confirmed locally. Entries with no numbers are marked as unavailable."
+  },
+  "countries": [
+    {
+      "code": "AF",
+      "name": "Afghanistan",
+      "capital": "Kabul",
+      "lat": 34.51864,
+      "lng": 69.18131,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "119",
+        "102"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/afghanistan",
+      "emergencyNote": "119 police, 102 ambulance. Kabul 112."
+    },
+    {
+      "code": "AX",
+      "name": "Åland Islands",
+      "capital": "Mariehamn",
+      "lat": 60.10242,
+      "lng": 19.94126,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://worldhotlines.org/data/countries/ax.json",
+      "emergencyNote": "Finnish autonomous region — 112 emergency."
+    },
+    {
+      "code": "AL",
+      "name": "Albania",
+      "capital": "Tirana",
+      "lat": 41.32754,
+      "lng": 19.81888,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "129",
+        "128",
+        "127"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/albania",
+      "emergencyNote": "112 universal, 129 police, 128 fire, 127 ambulance."
+    },
+    {
+      "code": "DZ",
+      "name": "Algeria",
+      "capital": "Algiers",
+      "lat": 36.76501,
+      "lng": 3.04861,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "17",
+        "14",
+        "1548"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/algeria",
+      "emergencyNote": "17 police, 14 ambulance (SAMU), 1548 fire (civil protection)."
+    },
+    {
+      "code": "AS",
+      "name": "American Samoa",
+      "capital": "Pago Pago",
+      "lat": -14.27548,
+      "lng": -170.70483,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://worldhotlines.org/data/countries/as.json",
+      "emergencyNote": "US territory, 911 routes via local police/fire."
+    },
+    {
+      "code": "AD",
+      "name": "Andorra",
+      "capital": "Andorra la Vella",
+      "lat": 42.51075,
+      "lng": 1.52659,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "110",
+        "116",
+        "118"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/andorra",
+      "emergencyNote": "112 universal, 110 police, 116 fire, 118 ambulance."
+    },
+    {
+      "code": "AO",
+      "name": "Angola",
+      "capital": "Luanda",
+      "lat": -8.83634,
+      "lng": 13.23248,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "113",
+        "115",
+        "118"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/angola",
+      "emergencyNote": "113 police, 115 ambulance, 118 fire."
+    },
+    {
+      "code": "AI",
+      "name": "Anguilla",
+      "capital": "The Valley",
+      "lat": 18.21459,
+      "lng": -63.05178,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/anguilla",
+      "emergencyNote": "British Overseas Territory."
+    },
+    {
+      "code": "AQ",
+      "name": "Antarctica",
+      "capital": "Antarctica",
+      "lat": -90,
+      "lng": 0,
+      "coordSource": "country centroid (no capital)",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://worldhotlines.org/data/countries/aq.json",
+      "emergencyNote": "No permanent population — emergencies handled by research-station home countries. McMurdo medical: via US Antarctic Program."
+    },
+    {
+      "code": "AG",
+      "name": "Antigua and Barbuda",
+      "capital": "Saint John's",
+      "lat": 17.11804,
+      "lng": -61.85003,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/antigua-and-barbuda",
+      "emergencyNote": ""
+    },
+    {
+      "code": "AR",
+      "name": "Argentina",
+      "capital": "Buenos Aires",
+      "lat": -34.61071,
+      "lng": -58.43251,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "107",
+        "100"
+      ],
+      "emergencyServices": {
+        "police": "911",
+        "ambulance": "107",
+        "fire": "100"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.argentina.gob.ar/tema/emergencias",
+      "emergencyNote": "911 is the police line in most provinces, 107 the SAME emergency medical service and 100 the fire brigade. 103 is Civil Defence."
+    },
+    {
+      "code": "AM",
+      "name": "Armenia",
+      "capital": "Yerevan",
+      "lat": 40.1831,
+      "lng": 44.51161,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/armenia",
+      "emergencyNote": "911 and 112 are both recognised emergency numbers."
+    },
+    {
+      "code": "AW",
+      "name": "Aruba",
+      "capital": "Oranjestad",
+      "lat": 12.5201,
+      "lng": -70.03713,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911",
+        "100",
+        "115"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/aruba",
+      "emergencyNote": "Constituent country of the Kingdom of the Netherlands."
+    },
+    {
+      "code": "AU",
+      "name": "Australia",
+      "capital": "Canberra",
+      "lat": -35.28303,
+      "lng": 149.12903,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "000"
+      ],
+      "emergencyServices": {
+        "police": "000",
+        "ambulance": "000",
+        "fire": "000"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.afp.gov.au/about-us/contact-us",
+      "emergencyNote": "000 universal; 112 also works on mobile"
+    },
+    {
+      "code": "AT",
+      "name": "Austria",
+      "capital": "Vienna",
+      "lat": 48.20196,
+      "lng": 16.36469,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "133",
+        "112",
+        "144",
+        "122"
+      ],
+      "emergencyServices": {
+        "police": "133 / 112",
+        "ambulance": "144 / 112",
+        "fire": "122 / 112"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.oesterreich.gv.at/en/themen/notfaelle_unfaelle_und_kriminalitaet/notrufnummern",
+      "emergencyNote": "112 is the European emergency number and works from any phone, including a locked mobile without a PIN. The national lines are 133 police, 144 ambulance and 122 fire; 140 reaches mountain rescue, 141 the on-call doctor service and 1450 the health advice line. Deaf and hard-of-hearing people can use the DEC112 app or send a text or fax to 0800 133 133."
+    },
+    {
+      "code": "AZ",
+      "name": "Azerbaijan",
+      "capital": "Baku",
+      "lat": 40.39722,
+      "lng": 49.86027,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "102",
+        "103",
+        "101"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/azerbaijan",
+      "emergencyNote": "112 unified, 102 police, 103 ambulance, 101 fire."
+    },
+    {
+      "code": "BS",
+      "name": "Bahamas",
+      "capital": "Nassau",
+      "lat": 25.08339,
+      "lng": -77.35004,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "919"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/bahamas",
+      "emergencyNote": "911 unified, 919 police in some areas."
+    },
+    {
+      "code": "BH",
+      "name": "Bahrain",
+      "capital": "Manama",
+      "lat": 26.23614,
+      "lng": 50.58305,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999"
+      ],
+      "emergencyServices": {
+        "police": "999",
+        "ambulance": "999",
+        "fire": "999"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://bahrain.bh/wps/portal/en/!ut/p/z0/fYy7EoIwEEV_JQ31Rh2B1keBjqOWsA0T4oqrcQMhOvL30tlZ3nPOXEAoAcW8uTWRvRg37QrTerZb6iLfaF0cz1udnoo8m2frhT4sYA_4P5ge-N73uAK0XiJ9IpSNdDVJokf_CsrxlRSLaswtGJ4oPSm0JJZpSHQgZyJdVPQd2-EnR2WNc8qSxEDQPbD6AuuFmrw!",
+      "emergencyNote": "999 is the single number for every emergency service — police, ambulance and fire — and calls are free; say which service you need. The police hotline 80008008 is listed for non-emergency police contact."
+    },
+    {
+      "code": "BD",
+      "name": "Bangladesh",
+      "capital": "Dhaka",
+      "lat": 23.72501,
+      "lng": 90.40663,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://999.gov.bd",
+      "emergencyNote": "999 is the unified national emergency number (launched 2017)."
+    },
+    {
+      "code": "BB",
+      "name": "Barbados",
+      "capital": "Bridgetown",
+      "lat": 13.102,
+      "lng": -59.61653,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "211",
+        "311",
+        "511"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/barbados",
+      "emergencyNote": "211 police, 311 fire, 511 ambulance."
+    },
+    {
+      "code": "BY",
+      "name": "Belarus",
+      "capital": "Minsk",
+      "lat": 53.90192,
+      "lng": 27.56468,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "102",
+        "103",
+        "101"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/belarus",
+      "emergencyNote": "112 unified, 102 police, 103 ambulance, 101 fire."
+    },
+    {
+      "code": "BE",
+      "name": "Belgium",
+      "capital": "Brussels",
+      "lat": 50.83526,
+      "lng": 4.33137,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "101",
+        "112"
+      ],
+      "emergencyServices": {
+        "police": "101 / 112",
+        "ambulance": "112",
+        "fire": "112"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.112.be/en",
+      "emergencyNote": "112 reaches ambulance and fire, and works for police too; 101 is the direct police line. 1733 is the on-call doctor service and 1722 the non-urgent fire line for storm and flood damage."
+    },
+    {
+      "code": "BZ",
+      "name": "Belize",
+      "capital": "Belmopan",
+      "lat": 17.25203,
+      "lng": -88.76707,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "90",
+        "225"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/belize",
+      "emergencyNote": "911 unified, 90 police, 225 fire/ambulance (in Belize City)."
+    },
+    {
+      "code": "BJ",
+      "name": "Benin",
+      "capital": "Porto-Novo",
+      "lat": 6.36298,
+      "lng": 2.40435,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "117",
+        "118",
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/benin",
+      "emergencyNote": "117 police, 118 fire/ambulance."
+    },
+    {
+      "code": "BM",
+      "name": "Bermuda",
+      "capital": "Hamilton",
+      "lat": 32.29427,
+      "lng": -64.78532,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/bermuda",
+      "emergencyNote": "British Overseas Territory, 911 emergency."
+    },
+    {
+      "code": "BT",
+      "name": "Bhutan",
+      "capital": "Thimphu",
+      "lat": 27.47299,
+      "lng": 89.63901,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "113",
+        "110",
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/bhutan",
+      "emergencyNote": "113 police, 110 fire, 112 ambulance."
+    },
+    {
+      "code": "BO",
+      "name": "Bolivia",
+      "capital": "Sucre",
+      "lat": -19.04097,
+      "lng": -65.25952,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "110",
+        "118",
+        "119"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/bolivia",
+      "emergencyNote": "110 police, 118 fire, 119 ambulance. 911 also works in some areas."
+    },
+    {
+      "code": "BA",
+      "name": "Bosnia and Herzegovina",
+      "capital": "Sarajevo",
+      "lat": 43.85002,
+      "lng": 18.383,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "122",
+        "123",
+        "124"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/bosnia-and-herzegovina",
+      "emergencyNote": "112 universal, 122 police, 123 fire, 124 ambulance."
+    },
+    {
+      "code": "BW",
+      "name": "Botswana",
+      "capital": "Gaborone",
+      "lat": -24.64631,
+      "lng": 25.91195,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "997",
+        "998",
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/botswana",
+      "emergencyNote": "997 ambulance, 998 fire, 999 police."
+    },
+    {
+      "code": "BV",
+      "name": "Bouvet Island",
+      "capital": "Bouvet Island",
+      "lat": -54.43333,
+      "lng": 3.4,
+      "coordSource": "country centroid (no capital)",
+      "emergencyNumbers": [],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "Uninhabited Norwegian subantarctic dependency — no emergency services on-island."
+    },
+    {
+      "code": "BR",
+      "name": "Brazil",
+      "capital": "Brasília",
+      "lat": -15.78139,
+      "lng": -47.918,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "190",
+        "192",
+        "193"
+      ],
+      "emergencyServices": {
+        "police": "190",
+        "ambulance": "192",
+        "fire": "193"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.br/anatel/pt-br/regulado/numeracao/codigos-nacionais/servicos-de-utilidade-publica-e-de-emergencia",
+      "emergencyNote": "190 reaches the Military Police, 192 the SAMU ambulance service and 193 the fire brigade (Corpo de Bombeiros). 191 is the Federal Highway Police, for incidents on federal roads."
+    },
+    {
+      "code": "IO",
+      "name": "British Indian Ocean Territory",
+      "capital": "Diego Garcia",
+      "lat": -7.33836,
+      "lng": 72.47182,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112",
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "British Overseas Territory (Diego Garcia military base) — limited civilian services; contact base operator."
+    },
+    {
+      "code": "VG",
+      "name": "British Virgin Islands",
+      "capital": "Road Town",
+      "lat": 18.42577,
+      "lng": -64.62309,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911",
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/british-virgin-islands",
+      "emergencyNote": "British Overseas Territory."
+    },
+    {
+      "code": "BN",
+      "name": "Brunei",
+      "capital": "Bandar Seri Begawan",
+      "lat": 4.88333,
+      "lng": 114.93328,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "993",
+        "995",
+        "991"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/brunei",
+      "emergencyNote": "993 police, 995 fire, 991 ambulance."
+    },
+    {
+      "code": "BG",
+      "name": "Bulgaria",
+      "capital": "Sofia",
+      "lat": 42.6853,
+      "lng": 23.31471,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/bulgaria",
+      "emergencyNote": "112 is the single emergency number."
+    },
+    {
+      "code": "BF",
+      "name": "Burkina Faso",
+      "capital": "Ouagadougou",
+      "lat": 12.37226,
+      "lng": -1.52667,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "17",
+        "18",
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/burkina-faso",
+      "emergencyNote": "17 police, 18 fire, 112 ambulance."
+    },
+    {
+      "code": "BI",
+      "name": "Burundi",
+      "capital": "Gitega",
+      "lat": -3.37609,
+      "lng": 29.36001,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "117",
+        "118"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/burundi",
+      "emergencyNote": "Covers: ambulance, fire, police. Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "KH",
+      "name": "Cambodia",
+      "capital": "Phnom Penh",
+      "lat": 11.55198,
+      "lng": 104.91469,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "117",
+        "118",
+        "119"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "117 police, 118 fire, 119 ambulance."
+    },
+    {
+      "code": "CM",
+      "name": "Cameroon",
+      "capital": "Yaoundé",
+      "lat": 3.86865,
+      "lng": 11.51471,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "117",
+        "118",
+        "119"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/cameroon",
+      "emergencyNote": "117 police, 118 fire, 119 ambulance."
+    },
+    {
+      "code": "CA",
+      "name": "Canada",
+      "capital": "Ottawa",
+      "lat": 45.41864,
+      "lng": -75.70196,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": {
+        "police": "911",
+        "ambulance": "911",
+        "fire": "911"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://parks.canada.ca/voyage-travel/securite-safety/urgence-emergency",
+      "emergencyNote": "911 covers police, fire and ambulance across almost all of Canada. A few remote areas have no 911 service and publish local ten-digit numbers instead. In most provinces 811 is the non-emergency health advice line."
+    },
+    {
+      "code": "CV",
+      "name": "Cape Verde",
+      "capital": "Praia",
+      "lat": 14.9167,
+      "lng": -23.51669,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "132",
+        "131",
+        "130"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/cape-verde",
+      "emergencyNote": "132 police, 131 ambulance, 130 fire."
+    },
+    {
+      "code": "BQ",
+      "name": "Caribbean Netherlands",
+      "capital": "Kralendijk",
+      "lat": 12.15312,
+      "lng": -68.27352,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/bonaire-st-eustatius-saba",
+      "emergencyNote": "Caribbean Netherlands — 911 police, 912 ambulance, 913 fire; 112 also works."
+    },
+    {
+      "code": "KY",
+      "name": "Cayman Islands",
+      "capital": "George Town",
+      "lat": 19.29535,
+      "lng": -81.38078,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911",
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/cayman-islands",
+      "emergencyNote": "British Overseas Territory."
+    },
+    {
+      "code": "CF",
+      "name": "Central African Republic",
+      "capital": "Bangui",
+      "lat": 4.36664,
+      "lng": 18.55829,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "117",
+        "118"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/central-african-republic",
+      "emergencyNote": "Limited infrastructure. 117 police."
+    },
+    {
+      "code": "TD",
+      "name": "Chad",
+      "capital": "N'Djamena",
+      "lat": 12.11504,
+      "lng": 15.0472,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "17",
+        "18"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/chad",
+      "emergencyNote": "Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "CL",
+      "name": "Chile",
+      "capital": "Santiago",
+      "lat": -33.4402,
+      "lng": -70.6505,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "133",
+        "131",
+        "132"
+      ],
+      "emergencyServices": {
+        "police": "133",
+        "ambulance": "131",
+        "fire": "132"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.consulado.gob.cl/emergencias-en-chile",
+      "emergencyNote": "133 Carabineros (police), 131 SAMU ambulance, 132 the fire brigade. 134 reaches the investigative police (PDI) and 130 CONAF for forest fires."
+    },
+    {
+      "code": "CN",
+      "name": "China",
+      "capital": "Beijing",
+      "lat": 39.90172,
+      "lng": 116.3942,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "110",
+        "120",
+        "119"
+      ],
+      "emergencyServices": {
+        "police": "110",
+        "ambulance": "120",
+        "fire": "119"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.cn/ztzl/yjzn/content_562406.htm",
+      "emergencyNote": "Separate numbers for police/ambulance/fire"
+    },
+    {
+      "code": "CX",
+      "name": "Christmas Island",
+      "capital": "Flying Fish Cove",
+      "lat": -10.49131,
+      "lng": 105.61714,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "000"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://worldhotlines.org/data/countries/cx.json",
+      "emergencyNote": "Australian territory — 000 emergency."
+    },
+    {
+      "code": "CC",
+      "name": "Cocos (Keeling) Islands",
+      "capital": "West Island",
+      "lat": -12.18801,
+      "lng": 96.82924,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "000"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "Australian territory — 000 emergency."
+    },
+    {
+      "code": "CO",
+      "name": "Colombia",
+      "capital": "Bogotá",
+      "lat": 4.59837,
+      "lng": -74.08529,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "123",
+        "112",
+        "119"
+      ],
+      "emergencyServices": {
+        "police": "123 / 112",
+        "ambulance": "123",
+        "fire": "123 / 119"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://cancilleria.gov.co/normograma/compilacion/docs/resolucion_crc_5937_2020.htm",
+      "emergencyNote": "123 is the national single emergency number, and in Bogotá, Medellín and other large cities it is the line that dispatches police, ambulance and fire. Elsewhere the services' own lines are still published and answered — Policía Nacional 112, Bomberos 119 — so check the line your department lists. 132 is the Red Cross and 165 the GAULA anti-kidnapping and extortion line."
+    },
+    {
+      "code": "KM",
+      "name": "Comoros",
+      "capital": "Moroni",
+      "lat": -11.70416,
+      "lng": 43.24024,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "17",
+        "18"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/comoros",
+      "emergencyNote": "Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "CK",
+      "name": "Cook Islands",
+      "capital": "Avarua",
+      "lat": -21.20747,
+      "lng": -159.77081,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "NZ-associated state. Lifeline Aotearoa reachable via +64."
+    },
+    {
+      "code": "CR",
+      "name": "Costa Rica",
+      "capital": "San José",
+      "lat": 9.93037,
+      "lng": -84.07881,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/costa-rica",
+      "emergencyNote": "911 is the unified emergency number."
+    },
+    {
+      "code": "HR",
+      "name": "Croatia",
+      "capital": "Zagreb",
+      "lat": 45.80001,
+      "lng": 16,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "192",
+        "193",
+        "194"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/croatia",
+      "emergencyNote": "112 universal, 192 police, 193 fire, 194 ambulance."
+    },
+    {
+      "code": "CU",
+      "name": "Cuba",
+      "capital": "Havana",
+      "lat": 23.13391,
+      "lng": -82.36613,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "106",
+        "104",
+        "105"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/cuba",
+      "emergencyNote": "106 police, 104 ambulance, 105 fire."
+    },
+    {
+      "code": "CW",
+      "name": "Curaçao",
+      "capital": "Willemstad",
+      "lat": 12.10667,
+      "lng": -68.93513,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911",
+        "912",
+        "919"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/curacao",
+      "emergencyNote": "Constituent country of the Kingdom of the Netherlands."
+    },
+    {
+      "code": "CY",
+      "name": "Cyprus",
+      "capital": "Nicosia",
+      "lat": 35.16668,
+      "lng": 33.36664,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "199"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/cyprus",
+      "emergencyNote": "112 and 199 are both emergency numbers in the Republic of Cyprus."
+    },
+    {
+      "code": "CZ",
+      "name": "Czechia",
+      "capital": "Prague",
+      "lat": 50.08697,
+      "lng": 14.42294,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "158",
+        "112",
+        "155",
+        "150"
+      ],
+      "emergencyServices": {
+        "police": "158 / 112",
+        "ambulance": "155 / 112",
+        "fire": "150 / 112"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://portal.gov.cz/en/sluzby-vs/emergency-calls-S2824",
+      "emergencyNote": "112 is the European emergency number. The national lines are 158 police, 155 medical rescue and 150 fire rescue, and 156 reaches the municipal (city) police. All of them run 24 hours a day and are free of charge."
+    },
+    {
+      "code": "DK",
+      "name": "Denmark",
+      "capital": "Copenhagen",
+      "lat": 55.68051,
+      "lng": 12.56154,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": {
+        "police": "112",
+        "ambulance": "112",
+        "fire": "112"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://politi.dk/en/about-the-police/contact-the-police/emergency-112",
+      "emergencyNote": "112 reaches police, ambulance and fire. 114 is the police non-emergency line, and 1813 the out-of-hours medical helpline in the Capital Region."
+    },
+    {
+      "code": "DJ",
+      "name": "Djibouti",
+      "capital": "Djibouti",
+      "lat": 11.59501,
+      "lng": 43.148,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "17",
+        "18",
+        "351 351"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/djibouti",
+      "emergencyNote": "17 police, 18 fire/civil protection, 351 351 SAMU."
+    },
+    {
+      "code": "DM",
+      "name": "Dominica",
+      "capital": "Roseau",
+      "lat": 15.30102,
+      "lng": -61.38701,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/dominica",
+      "emergencyNote": ""
+    },
+    {
+      "code": "DO",
+      "name": "Dominican Republic",
+      "capital": "Santo Domingo",
+      "lat": 18.47075,
+      "lng": -69.92974,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://911.gob.do",
+      "emergencyNote": "911 is the unified emergency number."
+    },
+    {
+      "code": "CD",
+      "name": "DR Congo",
+      "capital": "Kinshasa",
+      "lat": -4.32778,
+      "lng": 15.31303,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "Limited standardised emergency infrastructure; in Kinshasa dial 112 or local police precinct. Red Cross: 9911; fire (BSP): 118."
+    },
+    {
+      "code": "EC",
+      "name": "Ecuador",
+      "capital": "Quito",
+      "lat": -0.21304,
+      "lng": -78.502,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://helplines.world/",
+      "emergencyNote": "911 is the unified emergency number (ECU 911)."
+    },
+    {
+      "code": "EG",
+      "name": "Egypt",
+      "capital": "Cairo",
+      "lat": 30.05191,
+      "lng": 31.24802,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "122",
+        "123",
+        "180"
+      ],
+      "emergencyServices": {
+        "police": "122",
+        "ambulance": "123",
+        "fire": "180"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://moi.gov.eg/home/EmergancyNumber",
+      "emergencyNote": "Tourist Police: 126"
+    },
+    {
+      "code": "SV",
+      "name": "El Salvador",
+      "capital": "San Salvador",
+      "lat": 13.70328,
+      "lng": -89.21558,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/el-salvador",
+      "emergencyNote": "911 is the unified emergency number."
+    },
+    {
+      "code": "GQ",
+      "name": "Equatorial Guinea",
+      "capital": "Malabo",
+      "lat": 3.75002,
+      "lng": 8.78328,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "114",
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/equatorial-guinea",
+      "emergencyNote": "Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "ER",
+      "name": "Eritrea",
+      "capital": "Asmara",
+      "lat": 15.33334,
+      "lng": 38.93332,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "127"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/eritrea",
+      "emergencyNote": "Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "EE",
+      "name": "Estonia",
+      "capital": "Tallinn",
+      "lat": 59.43388,
+      "lng": 24.72804,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://helplines.world/",
+      "emergencyNote": "112 is the single emergency number."
+    },
+    {
+      "code": "SZ",
+      "name": "Eswatini",
+      "capital": "Mbabane",
+      "lat": -26.31665,
+      "lng": 31.13334,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999",
+        "933"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/eswatini",
+      "emergencyNote": "999 police, 933 ambulance."
+    },
+    {
+      "code": "ET",
+      "name": "Ethiopia",
+      "capital": "Addis Ababa",
+      "lat": 9.03526,
+      "lng": 38.69806,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "991",
+        "907",
+        "939"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/ethiopia",
+      "emergencyNote": "991 police (Addis Ababa), 907 fire, 939 ambulance. Varies by region."
+    },
+    {
+      "code": "FK",
+      "name": "Falkland Islands",
+      "capital": "Stanley",
+      "lat": -51.69306,
+      "lng": -57.85652,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/falkland-islands",
+      "emergencyNote": "British Overseas Territory."
+    },
+    {
+      "code": "FO",
+      "name": "Faroe Islands",
+      "capital": "Tórshavn",
+      "lat": 62.01014,
+      "lng": -6.77157,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://worldhotlines.org/data/countries/fo.json",
+      "emergencyNote": "Autonomous country of Denmark."
+    },
+    {
+      "code": "FJ",
+      "name": "Fiji",
+      "capital": "Suva",
+      "lat": -18.13302,
+      "lng": 178.44171,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "917"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/fiji",
+      "emergencyNote": "911 police/ambulance/fire, 917 police emergency."
+    },
+    {
+      "code": "FI",
+      "name": "Finland",
+      "capital": "Helsinki",
+      "lat": 60.1638,
+      "lng": 24.93246,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": {
+        "police": "112",
+        "ambulance": "112",
+        "fire": "112"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://infofinland.fi/en/health/emergencies",
+      "emergencyNote": "112 is the only emergency number in Finland and is free from any phone, with no area code. The official 112 Suomi app sends your location with the call."
+    },
+    {
+      "code": "FR",
+      "name": "France",
+      "capital": "Paris",
+      "lat": 48.85809,
+      "lng": 2.35299,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "17",
+        "15",
+        "18"
+      ],
+      "emergencyServices": {
+        "police": "17",
+        "ambulance": "15",
+        "fire": "18"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://formation-civique.interieur.gouv.fr/fiches-par-thematiques/vivre-dans-la-societe-fran%C3%A7aise/demarches-administratives/annexe-les-numeros-durgence/",
+      "emergencyNote": "Universal emergency 112"
+    },
+    {
+      "code": "GF",
+      "name": "French Guiana",
+      "capital": "Cayenne",
+      "lat": 4.93715,
+      "lng": -52.32587,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112",
+        "15",
+        "17",
+        "18"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/french-guiana",
+      "emergencyNote": "French overseas department."
+    },
+    {
+      "code": "PF",
+      "name": "French Polynesia",
+      "capital": "Papeetē",
+      "lat": -17.53738,
+      "lng": -149.566,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112",
+        "15",
+        "17",
+        "18"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/french-polynesia",
+      "emergencyNote": "Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "TF",
+      "name": "French Southern and Antarctic Lands",
+      "capital": "Port-aux-Français",
+      "lat": -49.34976,
+      "lng": 70.21996,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "Administrative territory with temporary research-station residents only — emergencies handled by the research mission's home base."
+    },
+    {
+      "code": "GA",
+      "name": "Gabon",
+      "capital": "Libreville",
+      "lat": 0.38539,
+      "lng": 9.45797,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "1730",
+        "18"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/gabon",
+      "emergencyNote": "Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "GM",
+      "name": "Gambia",
+      "capital": "Banjul",
+      "lat": 13.45388,
+      "lng": -16.5917,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "116",
+        "117",
+        "118"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "116 child protection, 117 police, 118 fire."
+    },
+    {
+      "code": "GE",
+      "name": "Georgia",
+      "capital": "Tbilisi",
+      "lat": 41.72696,
+      "lng": 44.78885,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://112.gov.ge",
+      "emergencyNote": "112 is the unified emergency number."
+    },
+    {
+      "code": "DE",
+      "name": "Germany",
+      "capital": "Berlin",
+      "lat": 52.52376,
+      "lng": 13.3996,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "110",
+        "112"
+      ],
+      "emergencyServices": {
+        "police": "110",
+        "ambulance": "112",
+        "fire": "112"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.bbk.bund.de/DE/Warnung-Vorsorge/Vorsorge/Gesundheit-und-Hygiene/Erste-Hilfe-und-Notruf/erste-hilfe-und-notruf_node.html",
+      "emergencyNote": "EU universal emergency 112"
+    },
+    {
+      "code": "GH",
+      "name": "Ghana",
+      "capital": "Accra",
+      "lat": 5.55198,
+      "lng": -0.21866,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "191",
+        "192",
+        "193"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/ghana",
+      "emergencyNote": "191 police, 192 fire, 193 ambulance. 999 also works."
+    },
+    {
+      "code": "GI",
+      "name": "Gibraltar",
+      "capital": "Gibraltar",
+      "lat": 36.12859,
+      "lng": -5.34748,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112",
+        "199",
+        "190"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/gibraltar",
+      "emergencyNote": "112 universal, 199 fire/ambulance, 190 police."
+    },
+    {
+      "code": "GR",
+      "name": "Greece",
+      "capital": "Athens",
+      "lat": 37.98527,
+      "lng": 23.73138,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "100",
+        "166",
+        "199"
+      ],
+      "emergencyServices": {
+        "police": "100",
+        "ambulance": "166",
+        "fire": "199"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://civilprotection.gov.gr/en/odigies-prostasias/genikes-odigies",
+      "emergencyNote": "EU emergency: 112; Tourist Police: +30-171"
+    },
+    {
+      "code": "GL",
+      "name": "Greenland",
+      "capital": "Nuuk",
+      "lat": 64.1767,
+      "lng": -51.73614,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/greenland",
+      "emergencyNote": "Autonomous country of Denmark."
+    },
+    {
+      "code": "GD",
+      "name": "Grenada",
+      "capital": "St. George's",
+      "lat": 12.05263,
+      "lng": -61.74164,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "434"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/grenada",
+      "emergencyNote": "911 unified, 434 ambulance (Grenada)."
+    },
+    {
+      "code": "GP",
+      "name": "Guadeloupe",
+      "capital": "Basse-Terre",
+      "lat": 16.00008,
+      "lng": -61.73334,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112",
+        "15",
+        "17",
+        "18"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/guadeloupe",
+      "emergencyNote": "French overseas department."
+    },
+    {
+      "code": "GU",
+      "name": "Guam",
+      "capital": "Hagåtña",
+      "lat": 13.47481,
+      "lng": 144.75162,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/guam",
+      "emergencyNote": "US territory. US 988 and other federal crisis lines reachable from Guam."
+    },
+    {
+      "code": "GT",
+      "name": "Guatemala",
+      "capital": "Guatemala City",
+      "lat": 14.62308,
+      "lng": -90.52891,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "110",
+        "120",
+        "122",
+        "123"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/guatemala",
+      "emergencyNote": "110 police, 120 Red Cross, 122 fire, 123 SAMU."
+    },
+    {
+      "code": "GG",
+      "name": "Guernsey",
+      "capital": "St. Peter Port",
+      "lat": 49.45681,
+      "lng": -2.539,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "999",
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://findahelpline.com",
+      "emergencyNote": "UK-style 999/112."
+    },
+    {
+      "code": "GN",
+      "name": "Guinea",
+      "capital": "Conakry",
+      "lat": 9.53347,
+      "lng": -13.68218,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "117",
+        "18"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/guinea",
+      "emergencyNote": "Sourced from Government of Canada travel advice."
+    },
+    {
+      "code": "GW",
+      "name": "Guinea-Bissau",
+      "capital": "Bissau",
+      "lat": 11.86502,
+      "lng": -15.59836,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "117",
+        "118"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/guinea-bissau",
+      "emergencyNote": "117 police, 118 fire."
+    },
+    {
+      "code": "GY",
+      "name": "Guyana",
+      "capital": "Georgetown",
+      "lat": 6.80197,
+      "lng": -58.16703,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "912",
+        "913"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/guyana",
+      "emergencyNote": ""
+    },
+    {
+      "code": "HT",
+      "name": "Haiti",
+      "capital": "Port-au-Prince",
+      "lat": 18.54297,
+      "lng": -72.33798,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "114",
+        "115",
+        "118"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/haiti",
+      "emergencyNote": "114 police, 115 ambulance (AMA), 118 fire. Infrastructure limited."
+    },
+    {
+      "code": "HM",
+      "name": "Heard Island and McDonald Islands",
+      "capital": "Heard Island and McDonald Islands",
+      "lat": -53.1,
+      "lng": 72.51667,
+      "coordSource": "country centroid (no capital)",
+      "emergencyNumbers": [],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "Uninhabited Australian subantarctic territory — no emergency services on-island."
+    },
+    {
+      "code": "HN",
+      "name": "Honduras",
+      "capital": "Tegucigalpa",
+      "lat": 14.10399,
+      "lng": -87.21947,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/honduras",
+      "emergencyNote": "911 is the unified emergency number."
+    },
+    {
+      "code": "HK",
+      "name": "Hong Kong",
+      "capital": "City of Victoria",
+      "lat": 22.27659,
+      "lng": 114.1693,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "999"
+      ],
+      "emergencyServices": {
+        "police": "999",
+        "ambulance": "999",
+        "fire": "999"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.hk/en/nonresidents/visitinghk/usefulinfo/emergency.htm",
+      "emergencyNote": "999 is the single emergency number for police, fire and ambulance. 992 is the SMS line for people with hearing or speech difficulties, and the Police general enquiry hotline is 2527 7177."
+    },
+    {
+      "code": "HU",
+      "name": "Hungary",
+      "capital": "Budapest",
+      "lat": 47.50195,
+      "lng": 19.08138,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "107",
+        "105",
+        "104"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://helplines.world/",
+      "emergencyNote": "Police, fire, ambulance."
+    },
+    {
+      "code": "IS",
+      "name": "Iceland",
+      "capital": "Reykjavik",
+      "lat": 64.14346,
+      "lng": -21.93655,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.112.is",
+      "emergencyNote": "112 is the single emergency number; also an app with GPS SOS."
+    },
+    {
+      "code": "IN",
+      "name": "India",
+      "capital": "New Delhi",
+      "lat": 28.60002,
+      "lng": 77.19998,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "100",
+        "102",
+        "101"
+      ],
+      "emergencyServices": {
+        "police": "112 (unified) / 100",
+        "ambulance": "112 (unified) / 102",
+        "fire": "112 (unified) / 101"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.india.gov.in/directory/helpline",
+      "emergencyNote": "Official register: 112 is the integrated helpline (ERSS — police, fire & rescue, health), 102 is the National Ambulance Service (NAS), 100 police, 101 fire. Separately, 108 is the state-run Emergency Response Service ambulance number and is widely used too."
+    },
+    {
+      "code": "ID",
+      "name": "Indonesia",
+      "capital": "Jakarta",
+      "lat": -6.17247,
+      "lng": 106.82749,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "110",
+        "119",
+        "113"
+      ],
+      "emergencyServices": {
+        "police": "110",
+        "ambulance": "119",
+        "fire": "113"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.indonesia.travel/gb/en/general-information/staying-safe-in-indonesia",
+      "emergencyNote": "Bali tourist police: +62-361-754-599"
+    },
+    {
+      "code": "IR",
+      "name": "Iran",
+      "capital": "Tehran",
+      "lat": 35.67389,
+      "lng": 51.4224,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "110",
+        "125",
+        "115"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/iran",
+      "emergencyNote": "110 police, 125 fire, 115 EMS ambulance."
+    },
+    {
+      "code": "IQ",
+      "name": "Iraq",
+      "capital": "Baghdad",
+      "lat": 33.34059,
+      "lng": 44.39192,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "104",
+        "115",
+        "130"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/iraq",
+      "emergencyNote": "104 police, 115 ambulance, 130 fire."
+    },
+    {
+      "code": "IE",
+      "name": "Ireland",
+      "capital": "Dublin",
+      "lat": 53.34673,
+      "lng": -6.25698,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999",
+        "112"
+      ],
+      "emergencyServices": {
+        "police": "999 / 112",
+        "ambulance": "999 / 112",
+        "fire": "999 / 112"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.garda.ie/en/",
+      "emergencyNote": "Both 999 and 112 reach the Garda, ambulance, fire and the Coast Guard. Garda Confidential, for anonymous reports, is 1800 666 111."
+    },
+    {
+      "code": "IM",
+      "name": "Isle of Man",
+      "capital": "Douglas",
+      "lat": 54.14977,
+      "lng": -4.4779,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "999",
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "Crown Dependency, UK-style emergency. UK helplines reachable."
+    },
+    {
+      "code": "IL",
+      "name": "Israel",
+      "capital": "Jerusalem",
+      "lat": 31.77841,
+      "lng": 35.20663,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "100",
+        "101",
+        "102"
+      ],
+      "emergencyServices": {
+        "police": "100",
+        "ambulance": "101",
+        "fire": "102"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.il/he/pages/police_mokdim",
+      "emergencyNote": "100 police, 101 Magen David Adom ambulance, 102 fire and rescue. 104 is the Home Front Command line for civil-defence instructions."
+    },
+    {
+      "code": "IT",
+      "name": "Italy",
+      "capital": "Rome",
+      "lat": 41.8979,
+      "lng": 12.48131,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "113",
+        "118",
+        "115"
+      ],
+      "emergencyServices": {
+        "police": "113",
+        "ambulance": "118",
+        "fire": "115"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://prefettura.interno.gov.it/it/prefetture/verona/numeri-telefono-contattare-caso-emergenza",
+      "emergencyNote": "Universal emergency 112"
+    },
+    {
+      "code": "CI",
+      "name": "Ivory Coast",
+      "capital": "Yamoussoukro",
+      "lat": 6.81838,
+      "lng": -5.2755,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "110",
+        "180",
+        "185"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/cote-d-ivoire",
+      "emergencyNote": "110 police, 180 fire, 185 SAMU."
+    },
+    {
+      "code": "JM",
+      "name": "Jamaica",
+      "capital": "Kingston",
+      "lat": 17.97708,
+      "lng": -76.76743,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "119",
+        "110",
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/jamaica",
+      "emergencyNote": "119 police, 110 ambulance/fire, 911 also routes."
+    },
+    {
+      "code": "JP",
+      "name": "Japan",
+      "capital": "Tokyo",
+      "lat": 35.68696,
+      "lng": 139.74946,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "110",
+        "119"
+      ],
+      "emergencyServices": {
+        "police": "110",
+        "ambulance": "119",
+        "fire": "119"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.jnto.go.jp/emergency/eng/mi_guide.html",
+      "emergencyNote": "Police 110, Fire/Ambulance 119; English available"
+    },
+    {
+      "code": "JE",
+      "name": "Jersey",
+      "capital": "Saint Helier",
+      "lat": 49.18566,
+      "lng": -2.11023,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "999",
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "Crown Dependency, uses UK-style 999/112. Several UK helplines are reachable."
+    },
+    {
+      "code": "JO",
+      "name": "Jordan",
+      "capital": "Amman",
+      "lat": 31.95197,
+      "lng": 35.93135,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/jordan",
+      "emergencyNote": "911 is the unified emergency number (launched 2015)."
+    },
+    {
+      "code": "KZ",
+      "name": "Kazakhstan",
+      "capital": "Astana",
+      "lat": 51.18113,
+      "lng": 71.42777,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "102",
+        "103",
+        "101"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/kazakhstan",
+      "emergencyNote": "112 unified, 102 police, 103 ambulance, 101 fire."
+    },
+    {
+      "code": "KE",
+      "name": "Kenya",
+      "capital": "Nairobi",
+      "lat": -1.2814,
+      "lng": 36.81471,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999"
+      ],
+      "emergencyServices": {
+        "police": "999",
+        "ambulance": "999",
+        "fire": "999"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://disastermanagement.go.ke/",
+      "emergencyNote": "The National Police Service lists 999, 112 and 911 as its police hotlines, and 999 and 112 are also the usual numbers for ambulance and fire. Fire and ambulance services are run largely by county governments, which publish their own local lines, so save the numbers for the county you live in."
+    },
+    {
+      "code": "KI",
+      "name": "Kiribati",
+      "capital": "South Tarawa",
+      "lat": 1.33819,
+      "lng": 173.01757,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "192",
+        "194",
+        "195"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/kiribati",
+      "emergencyNote": "Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "KW",
+      "name": "Kuwait",
+      "capital": "Kuwait City",
+      "lat": 29.37166,
+      "lng": 47.97636,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": {
+        "police": "112",
+        "ambulance": "112",
+        "fire": "112"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.moi.gov.kw/main/",
+      "emergencyNote": "112 is the unified emergency number for police, ambulance and fire; it replaced the separate lines previously used for each service."
+    },
+    {
+      "code": "KG",
+      "name": "Kyrgyzstan",
+      "capital": "Bishkek",
+      "lat": 42.87503,
+      "lng": 74.58326,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "101",
+        "102",
+        "103"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/kyrgyzstan",
+      "emergencyNote": "101 fire, 102 police, 103 ambulance, 112 universal."
+    },
+    {
+      "code": "LA",
+      "name": "Laos",
+      "capital": "Vientiane",
+      "lat": 17.96669,
+      "lng": 102.59998,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "191",
+        "190",
+        "195"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/laos",
+      "emergencyNote": "Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "LV",
+      "name": "Latvia",
+      "capital": "Riga",
+      "lat": 56.95002,
+      "lng": 24.09997,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "110",
+        "113",
+        "114"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/latvia",
+      "emergencyNote": "112 universal, 110 police, 113 medical, 114 gas emergency."
+    },
+    {
+      "code": "LB",
+      "name": "Lebanon",
+      "capital": "Beirut",
+      "lat": 33.87392,
+      "lng": 35.50776,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "140",
+        "175"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://helplines.world/",
+      "emergencyNote": "Police, ambulance, fire."
+    },
+    {
+      "code": "LS",
+      "name": "Lesotho",
+      "capital": "Maseru",
+      "lat": -29.31667,
+      "lng": 27.48327,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "123",
+        "121",
+        "122"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/lesotho",
+      "emergencyNote": "Covers: ambulance, fire, police. Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "LR",
+      "name": "Liberia",
+      "capital": "Monrovia",
+      "lat": 6.31458,
+      "lng": -10.79966,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/liberia",
+      "emergencyNote": "Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "LY",
+      "name": "Libya",
+      "capital": "Tripoli",
+      "lat": 32.8925,
+      "lng": 13.18001,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "193",
+        "1515"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/libya",
+      "emergencyNote": "Covers: ambulance, fire, police. Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "LI",
+      "name": "Liechtenstein",
+      "capital": "Vaduz",
+      "lat": 47.13372,
+      "lng": 9.51667,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "117",
+        "118",
+        "144"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/liechtenstein",
+      "emergencyNote": "Same as Swiss numbering."
+    },
+    {
+      "code": "LT",
+      "name": "Lithuania",
+      "capital": "Vilnius",
+      "lat": 54.68337,
+      "lng": 25.31664,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/lithuania",
+      "emergencyNote": "112 is the single emergency number."
+    },
+    {
+      "code": "LU",
+      "name": "Luxembourg",
+      "capital": "Luxembourg",
+      "lat": 49.61166,
+      "lng": 6.13,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "113"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/luxembourg",
+      "emergencyNote": "112 ambulance/fire, 113 police."
+    },
+    {
+      "code": "MO",
+      "name": "Macau",
+      "capital": "Macau",
+      "lat": 22.16667,
+      "lng": 113.55,
+      "coordSource": "country centroid (no capital)",
+      "emergencyNumbers": [
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/macao",
+      "emergencyNote": "Macao SAR — 999 emergency (112 also routes)."
+    },
+    {
+      "code": "MG",
+      "name": "Madagascar",
+      "capital": "Antananarivo",
+      "lat": -18.91469,
+      "lng": 47.51468,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "117",
+        "118",
+        "124"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/madagascar",
+      "emergencyNote": "117 police, 118 fire, 124 ambulance."
+    },
+    {
+      "code": "MW",
+      "name": "Malawi",
+      "capital": "Lilongwe",
+      "lat": -13.98329,
+      "lng": 33.7833,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "997",
+        "998",
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/malawi",
+      "emergencyNote": "997 police, 998 ambulance, 999 fire."
+    },
+    {
+      "code": "MY",
+      "name": "Malaysia",
+      "capital": "Kuala Lumpur",
+      "lat": 3.1398,
+      "lng": 101.6887,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999"
+      ],
+      "emergencyServices": {
+        "police": "999",
+        "ambulance": "999",
+        "fire": "999"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.malaysia.gov.my/en/my-initiative/cyber-security-and-disaster-response-and-recovery/tindak-balas-serta-pemulihan-bencana/malaysia-emergency-response-services-mers-999",
+      "emergencyNote": "999 (MERS) is the single national emergency number, covering police, fire & rescue, ambulance, civil defence and maritime."
+    },
+    {
+      "code": "MV",
+      "name": "Maldives",
+      "capital": "Malé",
+      "lat": 4.17204,
+      "lng": 73.5089,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "119",
+        "102",
+        "118"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/maldives",
+      "emergencyNote": "119 police, 102 ambulance, 118 fire."
+    },
+    {
+      "code": "ML",
+      "name": "Mali",
+      "capital": "Bamako",
+      "lat": 12.65196,
+      "lng": -8.00198,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "17",
+        "18",
+        "15"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/mali",
+      "emergencyNote": "17 police, 18 fire, 15 ambulance."
+    },
+    {
+      "code": "MT",
+      "name": "Malta",
+      "capital": "Valletta",
+      "lat": 35.89973,
+      "lng": 14.51471,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/malta",
+      "emergencyNote": "112 is the single emergency number. Medical: 2545 0000."
+    },
+    {
+      "code": "MH",
+      "name": "Marshall Islands",
+      "capital": "Majuro",
+      "lat": 7.103,
+      "lng": 171.38,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "625-8666"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/marshall-islands",
+      "emergencyNote": "911 emergency; national police can also be reached on 625-8666."
+    },
+    {
+      "code": "MQ",
+      "name": "Martinique",
+      "capital": "Fort-de-France",
+      "lat": 14.6028,
+      "lng": -61.06767,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112",
+        "15",
+        "17",
+        "18"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/martinique",
+      "emergencyNote": "French overseas department."
+    },
+    {
+      "code": "MR",
+      "name": "Mauritania",
+      "capital": "Nouakchott",
+      "lat": 18.08643,
+      "lng": -15.97534,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "17",
+        "18",
+        "101"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/mauritania",
+      "emergencyNote": "17 police, 18 fire, 101 emergency."
+    },
+    {
+      "code": "MU",
+      "name": "Mauritius",
+      "capital": "Port Louis",
+      "lat": -20.16664,
+      "lng": 57.49999,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999",
+        "114",
+        "115"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/mauritius",
+      "emergencyNote": "999 police (112 also), 114 fire, 115 ambulance."
+    },
+    {
+      "code": "YT",
+      "name": "Mayotte",
+      "capital": "Mamoudzou",
+      "lat": -12.78041,
+      "lng": 45.22798,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112",
+        "15",
+        "17",
+        "18"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/mayotte",
+      "emergencyNote": "French overseas department."
+    },
+    {
+      "code": "MX",
+      "name": "Mexico",
+      "capital": "Mexico City",
+      "lat": 19.44439,
+      "lng": -99.13293,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": {
+        "police": "911",
+        "ambulance": "911",
+        "fire": "911"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gob.mx/911",
+      "emergencyNote": "911 is the single national emergency number, in use since 2017 (it replaced 060, 066 and 080). 089 is the anonymous crime-reporting line, and 078 reaches tourist assistance and roadside help (Ángeles Verdes)."
+    },
+    {
+      "code": "FM",
+      "name": "Micronesia",
+      "capital": "Palikir",
+      "lat": 6.91664,
+      "lng": 158.14997,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "320-2223"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/federated-states-of-micronesia",
+      "emergencyNote": "911 emergency. State-level numbers vary."
+    },
+    {
+      "code": "MD",
+      "name": "Moldova",
+      "capital": "Chișinău",
+      "lat": 47.00502,
+      "lng": 28.85771,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/moldova",
+      "emergencyNote": "112 is the unified emergency number."
+    },
+    {
+      "code": "MC",
+      "name": "Monaco",
+      "capital": "Monaco",
+      "lat": 43.73965,
+      "lng": 7.40691,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "17",
+        "18",
+        "15"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/monaco",
+      "emergencyNote": "Uses French-style numbering: 17 police, 18 fire, 15 SAMU, 112 universal."
+    },
+    {
+      "code": "MN",
+      "name": "Mongolia",
+      "capital": "Ulan Bator",
+      "lat": 47.91862,
+      "lng": 106.91467,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "102",
+        "103",
+        "101",
+        "105"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/mongolia",
+      "emergencyNote": "102 police, 103 ambulance, 101 fire, 105 coast/border."
+    },
+    {
+      "code": "ME",
+      "name": "Montenegro",
+      "capital": "Podgorica",
+      "lat": 42.46597,
+      "lng": 19.26631,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "122",
+        "123",
+        "124"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/montenegro",
+      "emergencyNote": "112 universal, 122 police, 123 fire, 124 ambulance."
+    },
+    {
+      "code": "MS",
+      "name": "Montserrat",
+      "capital": "Plymouth",
+      "lat": 16.70544,
+      "lng": -62.21298,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911",
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/montserrat",
+      "emergencyNote": "British Overseas Territory — 911 and 999 both work."
+    },
+    {
+      "code": "MA",
+      "name": "Morocco",
+      "capital": "Rabat",
+      "lat": 34.02531,
+      "lng": -6.83641,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "19",
+        "15",
+        "150",
+        "177"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/morocco",
+      "emergencyNote": "112 mobile, 19 police (urban), 177 royal gendarmerie (rural), 15 SAMU, 150 fire (civil protection)."
+    },
+    {
+      "code": "MZ",
+      "name": "Mozambique",
+      "capital": "Maputo",
+      "lat": -25.95333,
+      "lng": 32.58722,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "119",
+        "197",
+        "198"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/mozambique",
+      "emergencyNote": "119 police, 197 fire, 198 ambulance."
+    },
+    {
+      "code": "MM",
+      "name": "Myanmar",
+      "capital": "Naypyidaw",
+      "lat": 19.7685,
+      "lng": 96.11667,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "199",
+        "191",
+        "192"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/myanmar",
+      "emergencyNote": "199 police, 191 fire, 192 ambulance."
+    },
+    {
+      "code": "NA",
+      "name": "Namibia",
+      "capital": "Windhoek",
+      "lat": -22.57001,
+      "lng": 17.08355,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "10111"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/namibia",
+      "emergencyNote": "10111 police, 211111 ambulance (Windhoek), 203 2670 fire (Windhoek)."
+    },
+    {
+      "code": "NR",
+      "name": "Nauru",
+      "capital": "Yaren",
+      "lat": -0.54711,
+      "lng": 166.91635,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "110",
+        "111",
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/nauru",
+      "emergencyNote": "110 police, 111 ambulance."
+    },
+    {
+      "code": "NP",
+      "name": "Nepal",
+      "capital": "Kathmandu",
+      "lat": 27.71864,
+      "lng": 85.3147,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "100",
+        "101",
+        "102",
+        "103"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/nepal",
+      "emergencyNote": "100 police, 101 fire, 102 ambulance, 103 traffic police."
+    },
+    {
+      "code": "NL",
+      "name": "Netherlands",
+      "capital": "Amsterdam",
+      "lat": 52.35191,
+      "lng": 4.91469,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": {
+        "police": "112",
+        "ambulance": "112",
+        "fire": "112"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.government.nl/themes/justice-security-and-defence/emergency-number-112",
+      "emergencyNote": "One number 112 for all; non-emergency police 0900-8844"
+    },
+    {
+      "code": "NC",
+      "name": "New Caledonia",
+      "capital": "Nouméa",
+      "lat": -22.27453,
+      "lng": 166.44242,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112",
+        "15",
+        "17",
+        "18"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/new-caledonia",
+      "emergencyNote": "Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "NZ",
+      "name": "New Zealand",
+      "capital": "Wellington",
+      "lat": -41.29207,
+      "lng": 174.7772,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "111"
+      ],
+      "emergencyServices": {
+        "police": "111",
+        "ambulance": "111",
+        "fire": "111"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.police.govt.nz/",
+      "emergencyNote": "111 reaches police, fire and ambulance. 105 is the police non-emergency line, and *555 from a mobile reports non-urgent traffic incidents."
+    },
+    {
+      "code": "NI",
+      "name": "Nicaragua",
+      "capital": "Managua",
+      "lat": 12.15496,
+      "lng": -86.27044,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "118",
+        "128",
+        "115"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/nicaragua",
+      "emergencyNote": "Covers: ambulance, fire, police. Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "NE",
+      "name": "Niger",
+      "capital": "Niamey",
+      "lat": 13.51865,
+      "lng": 2.11471,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "17",
+        "18"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/niger",
+      "emergencyNote": "17 police, 18 fire/ambulance."
+    },
+    {
+      "code": "NG",
+      "name": "Nigeria",
+      "capital": "Abuja",
+      "lat": 9.05462,
+      "lng": 7.48951,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": {
+        "police": "112",
+        "ambulance": "112",
+        "fire": "112"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://ncc.gov.ng/node/1397",
+      "emergencyNote": "112 is Nigeria's national emergency number: calls go to Emergency Communication Centres set up by the Nigerian Communications Commission, which connect to the police, fire service, Federal Road Safety Corps and other responders. The federal government reaffirmed it as the single toll-free number in 2026, but rollout is still uneven between states, and some states also run their own emergency lines."
+    },
+    {
+      "code": "NU",
+      "name": "Niue",
+      "capital": "Alofi",
+      "lat": -19.05342,
+      "lng": -169.9192,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "999",
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/niue",
+      "emergencyNote": "NZ-associated state."
+    },
+    {
+      "code": "NF",
+      "name": "Norfolk Island",
+      "capital": "Kingston",
+      "lat": -29.05636,
+      "lng": 167.95957,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911",
+        "977",
+        "955"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://en.wikipedia.org/wiki/List_of_emergency_telephone_numbers",
+      "emergencyNote": "Cross-referenced with Wikipedia emergency-numbers list."
+    },
+    {
+      "code": "KP",
+      "name": "North Korea",
+      "capital": "Pyongyang",
+      "lat": 39.02139,
+      "lng": 125.75275,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "119"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "119 fire/medical. Limited public infrastructure."
+    },
+    {
+      "code": "MK",
+      "name": "North Macedonia",
+      "capital": "Skopje",
+      "lat": 42.00001,
+      "lng": 21.43346,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "192",
+        "193",
+        "194"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/north-macedonia",
+      "emergencyNote": "112 universal, 192 police, 193 fire, 194 ambulance."
+    },
+    {
+      "code": "MP",
+      "name": "Northern Mariana Islands",
+      "capital": "Saipan",
+      "lat": 15.19098,
+      "lng": 145.74674,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "US territory. 911 and 988 both work."
+    },
+    {
+      "code": "NO",
+      "name": "Norway",
+      "capital": "Oslo",
+      "lat": 59.91864,
+      "lng": 10.74803,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "113",
+        "110"
+      ],
+      "emergencyServices": {
+        "police": "112",
+        "ambulance": "113",
+        "fire": "110"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.dsb.no/brannsikkerhet/nodmelding/nodmeldetjenesten/",
+      "emergencyNote": "Norway keeps three separate numbers — 110 fire, 112 police, 113 ambulance. 116 117 is the non-emergency medical line and 02800 the police switchboard."
+    },
+    {
+      "code": "OM",
+      "name": "Oman",
+      "capital": "Muscat",
+      "lat": 23.58518,
+      "lng": 58.37831,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "9999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/oman",
+      "emergencyNote": "9999 is the unified emergency number."
+    },
+    {
+      "code": "PK",
+      "name": "Pakistan",
+      "capital": "Islamabad",
+      "lat": 33.68937,
+      "lng": 73.08063,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "15",
+        "16",
+        "115"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/pakistan",
+      "emergencyNote": "1122 Rescue in Punjab/KPK/Balochistan. Edhi ambulance: 115."
+    },
+    {
+      "code": "PW",
+      "name": "Palau",
+      "capital": "Ngerulmud",
+      "lat": 7.4874,
+      "lng": 134.62655,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/palau",
+      "emergencyNote": "911 emergency."
+    },
+    {
+      "code": "PS",
+      "name": "Palestine",
+      "capital": "Ramallah",
+      "lat": 31.91589,
+      "lng": 35.17814,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "100",
+        "101",
+        "102"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/palestine",
+      "emergencyNote": "100 police, 101 medical, 102 fire."
+    },
+    {
+      "code": "PA",
+      "name": "Panama",
+      "capital": "Panama City",
+      "lat": 8.96996,
+      "lng": -79.53498,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "104"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/panama",
+      "emergencyNote": "911 emergency, 104 fire."
+    },
+    {
+      "code": "PG",
+      "name": "Papua New Guinea",
+      "capital": "Port Moresby",
+      "lat": -9.46471,
+      "lng": 147.1925,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "000",
+        "111",
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/papua-new-guinea",
+      "emergencyNote": "000 police (from mobile; 111 from landline in some areas)."
+    },
+    {
+      "code": "PY",
+      "name": "Paraguay",
+      "capital": "Asunción",
+      "lat": -25.29067,
+      "lng": -57.62583,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "131",
+        "132"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/paraguay",
+      "emergencyNote": "911 police, 131 ambulance, 132 fire."
+    },
+    {
+      "code": "PE",
+      "name": "Peru",
+      "capital": "Lima",
+      "lat": -12.04607,
+      "lng": -77.05201,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "105",
+        "116",
+        "106"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/peru",
+      "emergencyNote": "105 police, 116 fire, 106 SAMU ambulance."
+    },
+    {
+      "code": "PH",
+      "name": "Philippines",
+      "capital": "Manila",
+      "lat": 14.60611,
+      "lng": 120.98027,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": {
+        "police": "911",
+        "ambulance": "911",
+        "fire": "911"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://ehotlines.e.gov.ph/",
+      "emergencyNote": "911 is the nationwide emergency number (replaced the old 117); DOT Tourism Hotline: 1386; Manila Tourist Police: +63-2-8524-1728"
+    },
+    {
+      "code": "PN",
+      "name": "Pitcairn Islands",
+      "capital": "Adamstown",
+      "lat": -25.06667,
+      "lng": -130.1002,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "British Overseas Territory — limited emergency services; contact Pitcairn Police: +64 9 366 0186."
+    },
+    {
+      "code": "PL",
+      "name": "Poland",
+      "capital": "Warsaw",
+      "lat": 52.23087,
+      "lng": 21.00535,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "997",
+        "999",
+        "998"
+      ],
+      "emergencyServices": {
+        "police": "112 / 997",
+        "ambulance": "112 / 999",
+        "fire": "112 / 998"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.pl/web/numer-alarmowy-112",
+      "emergencyNote": "112 is the single emergency number, answered by the national dispatch centres. The legacy lines still connect and are being folded into 112 — 997 police, 998 fire, 999 ambulance."
+    },
+    {
+      "code": "PT",
+      "name": "Portugal",
+      "capital": "Lisbon",
+      "lat": 38.72467,
+      "lng": -9.14681,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": {
+        "police": "112",
+        "ambulance": "112",
+        "fire": "112"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://prociv.gov.pt/pt/home/",
+      "emergencyNote": "Portugal uses EU unified emergency number 112"
+    },
+    {
+      "code": "PR",
+      "name": "Puerto Rico",
+      "capital": "San Juan",
+      "lat": 18.38424,
+      "lng": -66.05344,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/puerto-rico",
+      "emergencyNote": "US territory using US 911. US federal crisis lines (988, Trevor Project, Trans Lifeline) also reachable."
+    },
+    {
+      "code": "QA",
+      "name": "Qatar",
+      "capital": "Doha",
+      "lat": 25.28656,
+      "lng": 51.53297,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999"
+      ],
+      "emergencyServices": {
+        "police": "999",
+        "ambulance": "999",
+        "fire": "999"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://visitqatar.com/intl-en/plan-your-trip/safety",
+      "emergencyNote": "999 reaches police, ambulance and fire. Non-emergency Ministry of Interior services run through the Metrash2 app and the ministry call centre."
+    },
+    {
+      "code": "CG",
+      "name": "Republic of the Congo",
+      "capital": "Brazzaville",
+      "lat": -4.25724,
+      "lng": 15.28274,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "117",
+        "118"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "117 police, 118 fire."
+    },
+    {
+      "code": "RE",
+      "name": "Réunion",
+      "capital": "Saint-Denis",
+      "lat": -20.87999,
+      "lng": 55.44814,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112",
+        "15",
+        "17",
+        "18"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/reunion",
+      "emergencyNote": "French overseas department — metropolitan French lines apply."
+    },
+    {
+      "code": "RO",
+      "name": "Romania",
+      "capital": "Bucharest",
+      "lat": 44.43532,
+      "lng": 26.098,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/romania",
+      "emergencyNote": "112 is the single emergency number."
+    },
+    {
+      "code": "RU",
+      "name": "Russia",
+      "capital": "Moscow",
+      "lat": 55.75411,
+      "lng": 37.61358,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "102",
+        "103",
+        "101"
+      ],
+      "emergencyServices": {
+        "police": "102",
+        "ambulance": "103",
+        "fire": "101"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://68.mchs.gov.ru/kontakty/telefony-ekstrennyh-sluzhb",
+      "emergencyNote": "Universal emergency 112"
+    },
+    {
+      "code": "RW",
+      "name": "Rwanda",
+      "capital": "Kigali",
+      "lat": -1.95164,
+      "lng": 30.05859,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "111",
+        "912"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/rwanda",
+      "emergencyNote": "112 police, 111 helpline, 912 ambulance/fire."
+    },
+    {
+      "code": "BL",
+      "name": "Saint Barthélemy",
+      "capital": "Gustavia",
+      "lat": 17.8957,
+      "lng": -62.85084,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112",
+        "15",
+        "17",
+        "18"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/saint-barthelemy",
+      "emergencyNote": "French overseas collectivity — uses French emergency numbering: 15 SAMU (medical), 17 police, 18 fire; 112 universal."
+    },
+    {
+      "code": "SH",
+      "name": "Saint Helena, Ascension and Tristan da Cunha",
+      "capital": "Jamestown",
+      "lat": -15.92773,
+      "lng": -5.71609,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "999",
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "British Overseas Territory. 999 on Saint Helena; 911 on Ascension."
+    },
+    {
+      "code": "KN",
+      "name": "Saint Kitts and Nevis",
+      "capital": "Basseterre",
+      "lat": 17.30203,
+      "lng": -62.71701,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/st-kitts-and-nevis",
+      "emergencyNote": ""
+    },
+    {
+      "code": "LC",
+      "name": "Saint Lucia",
+      "capital": "Castries",
+      "lat": 14.00788,
+      "lng": -60.99287,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999",
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/st-lucia",
+      "emergencyNote": ""
+    },
+    {
+      "code": "MF",
+      "name": "Saint Martin",
+      "capital": "Marigot",
+      "lat": 18.06685,
+      "lng": -63.08489,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112",
+        "15",
+        "17",
+        "18"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "French overseas collectivity (northern half of the island) — uses French emergency numbering. Dutch side is Sint Maarten."
+    },
+    {
+      "code": "PM",
+      "name": "Saint Pierre and Miquelon",
+      "capital": "Saint-Pierre",
+      "lat": 46.83745,
+      "lng": -56.21206,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/st-pierre-and-miquelon",
+      "emergencyNote": "French overseas collectivity — uses French emergency numbering."
+    },
+    {
+      "code": "VC",
+      "name": "Saint Vincent and the Grenadines",
+      "capital": "Kingstown",
+      "lat": 13.15576,
+      "lng": -61.22024,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999",
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/st-vincent-and-the-grenadines",
+      "emergencyNote": ""
+    },
+    {
+      "code": "WS",
+      "name": "Samoa",
+      "capital": "Apia",
+      "lat": -13.83571,
+      "lng": -171.7686,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "994",
+        "996"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/samoa",
+      "emergencyNote": "911 unified, 994 fire, 996 ambulance."
+    },
+    {
+      "code": "SM",
+      "name": "San Marino",
+      "capital": "City of San Marino",
+      "lat": 43.9361,
+      "lng": 12.44177,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "113",
+        "115",
+        "118"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/san-marino",
+      "emergencyNote": "112 universal. Italy's numbering also valid."
+    },
+    {
+      "code": "ST",
+      "name": "São Tomé and Príncipe",
+      "capital": "São Tomé",
+      "lat": 0.33747,
+      "lng": 6.72965,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/sao-tome-and-principe",
+      "emergencyNote": "112 unified."
+    },
+    {
+      "code": "SA",
+      "name": "Saudi Arabia",
+      "capital": "Riyadh",
+      "lat": 24.6345,
+      "lng": 46.72049,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999",
+        "997",
+        "998"
+      ],
+      "emergencyServices": {
+        "police": "999",
+        "ambulance": "997",
+        "fire": "998"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://enjz.nec.gov.sa/contact-us",
+      "emergencyNote": "911 now works in major regions (Riyadh, Mecca, Eastern Province); 999, 997 and 998 still work nationwide; traffic 993"
+    },
+    {
+      "code": "SN",
+      "name": "Senegal",
+      "capital": "Dakar",
+      "lat": 14.71778,
+      "lng": -17.47508,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "17",
+        "18",
+        "1515"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/senegal",
+      "emergencyNote": "17 police, 18 fire/ambulance, 1515 medical SAMU."
+    },
+    {
+      "code": "RS",
+      "name": "Serbia",
+      "capital": "Belgrade",
+      "lat": 44.82059,
+      "lng": 20.46605,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "192",
+        "193",
+        "194"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/serbia",
+      "emergencyNote": "112 universal, 192 police, 193 fire, 194 ambulance."
+    },
+    {
+      "code": "SC",
+      "name": "Seychelles",
+      "capital": "Victoria",
+      "lat": -4.61663,
+      "lng": 55.44999,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999",
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/seychelles",
+      "emergencyNote": "999 unified, 112 mobile."
+    },
+    {
+      "code": "SL",
+      "name": "Sierra Leone",
+      "capital": "Freetown",
+      "lat": 8.47196,
+      "lng": -13.23616,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999",
+        "019"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/sierra-leone",
+      "emergencyNote": "Covers: ambulance, fire, police. Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "SG",
+      "name": "Singapore",
+      "capital": "Singapore",
+      "lat": 1.29498,
+      "lng": 103.85388,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999",
+        "995"
+      ],
+      "emergencyServices": {
+        "police": "999",
+        "ambulance": "995",
+        "fire": "995"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.sg/contact-us/",
+      "emergencyNote": "999 reaches the police; 995 is the SCDF line for fire and emergency ambulance. For a non-emergency ambulance, call 1777."
+    },
+    {
+      "code": "SX",
+      "name": "Sint Maarten",
+      "capital": "Philipsburg",
+      "lat": 18.02507,
+      "lng": -63.04831,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911",
+        "919"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/st-maarten",
+      "emergencyNote": "Dutch Caribbean."
+    },
+    {
+      "code": "SK",
+      "name": "Slovakia",
+      "capital": "Bratislava",
+      "lat": 48.15002,
+      "lng": 17.11698,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "158",
+        "150",
+        "155"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/slovakia",
+      "emergencyNote": "112 universal, 158 police, 150 fire, 155 ambulance."
+    },
+    {
+      "code": "SI",
+      "name": "Slovenia",
+      "capital": "Ljubljana",
+      "lat": 46.05529,
+      "lng": 14.51497,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "113"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/slovenia",
+      "emergencyNote": "112 universal, 113 police."
+    },
+    {
+      "code": "SB",
+      "name": "Solomon Islands",
+      "capital": "Honiara",
+      "lat": -9.43799,
+      "lng": 159.94977,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/solomon-islands",
+      "emergencyNote": "911 and 999 both work."
+    },
+    {
+      "code": "SO",
+      "name": "Somalia",
+      "capital": "Mogadishu",
+      "lat": 2.06863,
+      "lng": 45.36473,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "555",
+        "888"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/somalia",
+      "emergencyNote": "Infrastructure varies by region. 555 police (Mogadishu)."
+    },
+    {
+      "code": "ZA",
+      "name": "South Africa",
+      "capital": "Pretoria",
+      "lat": -29.11999,
+      "lng": 26.22991,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "10111",
+        "10177",
+        "112"
+      ],
+      "emergencyServices": {
+        "police": "10111",
+        "ambulance": "10177",
+        "fire": "112 (mobile) / local municipal number"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.westerncape.gov.za/know-who-you-can-call-emergency",
+      "emergencyNote": "10111 is police and 10177 is ambulance. Fire is a municipal service with no single national number — dial 112 from a GSM mobile to reach an emergency call centre (Cape Town, for example, uses 107)."
+    },
+    {
+      "code": "GS",
+      "name": "South Georgia",
+      "capital": "King Edward Point",
+      "lat": -54.28354,
+      "lng": -36.49464,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://worldhotlines.org/data/countries/gs.json",
+      "emergencyNote": "British Overseas Territory — no permanent civilian population; station emergencies handled via British Antarctic Survey."
+    },
+    {
+      "code": "KR",
+      "name": "South Korea",
+      "capital": "Seoul",
+      "lat": 37.5683,
+      "lng": 126.99779,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "119"
+      ],
+      "emergencyServices": {
+        "police": "112",
+        "ambulance": "119",
+        "fire": "119"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=140042",
+      "emergencyNote": "1330 tourist helpline (CN/EN/JP)"
+    },
+    {
+      "code": "SS",
+      "name": "South Sudan",
+      "capital": "Juba",
+      "lat": 4.84592,
+      "lng": 31.59592,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "777"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "Emergency infrastructure limited; 777 police reporting line in Juba."
+    },
+    {
+      "code": "ES",
+      "name": "Spain",
+      "capital": "Madrid",
+      "lat": 40.40197,
+      "lng": -3.6853,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": {
+        "police": "112",
+        "ambulance": "112",
+        "fire": "112"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://administracion.gob.es/en/tu-espacio-europeo/derechos-obligaciones/ciudadanos/asistencia-sanitaria/numeros-urgencia",
+      "emergencyNote": "112 is the single nationwide emergency number, reaching police, medical and fire. The legacy direct lines still connect: 091 (National Police), 080 (fire, varies by municipality)."
+    },
+    {
+      "code": "LK",
+      "name": "Sri Lanka",
+      "capital": "Sri Jayawardenepura Kotte",
+      "lat": 6.93197,
+      "lng": 79.85775,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "119",
+        "110",
+        "011"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.1990.lk",
+      "emergencyNote": "119 police, 110 ambulance, 1990 suwa seriya ambulance."
+    },
+    {
+      "code": "SD",
+      "name": "Sudan",
+      "capital": "Khartoum",
+      "lat": 15.59002,
+      "lng": 32.53223,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/sudan",
+      "emergencyNote": "999 emergency. Infrastructure affected by conflict."
+    },
+    {
+      "code": "SR",
+      "name": "Suriname",
+      "capital": "Paramaribo",
+      "lat": 5.83503,
+      "lng": -55.16703,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "115",
+        "110",
+        "113"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/suriname",
+      "emergencyNote": "115 ambulance, 110 police, 113 fire."
+    },
+    {
+      "code": "SJ",
+      "name": "Svalbard and Jan Mayen",
+      "capital": "Longyearbyen",
+      "lat": 78.5124,
+      "lng": 16.60557,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "Norwegian arctic territory — uses Norwegian 112. Longyearbyen hospital: +47 79 02 42 00."
+    },
+    {
+      "code": "SE",
+      "name": "Sweden",
+      "capital": "Stockholm",
+      "lat": 59.32413,
+      "lng": 18.0663,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": {
+        "police": "112",
+        "ambulance": "112",
+        "fire": "112"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://polisen.se/en/contacting-the-police/",
+      "emergencyNote": "112 reaches police, ambulance and fire. 114 14 is the police non-emergency line and 1177 the national healthcare advice line."
+    },
+    {
+      "code": "CH",
+      "name": "Switzerland",
+      "capital": "Bern",
+      "lat": 46.91668,
+      "lng": 7.46698,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "117",
+        "144",
+        "118"
+      ],
+      "emergencyServices": {
+        "police": "117",
+        "ambulance": "144",
+        "fire": "118"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.ch.ch/en/safety-and-justice/emergencies-and-danger/",
+      "emergencyNote": "The pan-European emergency number 112 also works in Switzerland."
+    },
+    {
+      "code": "SY",
+      "name": "Syria",
+      "capital": "Damascus",
+      "lat": 33.50198,
+      "lng": 36.29805,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "113",
+        "110"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "112 universal (mobile), 113 fire, 110 ambulance."
+    },
+    {
+      "code": "TW",
+      "name": "Taiwan",
+      "capital": "Taipei",
+      "lat": 25.03583,
+      "lng": 121.56833,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "110",
+        "119"
+      ],
+      "emergencyServices": {
+        "police": "110",
+        "ambulance": "119",
+        "fire": "119"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://eng.taiwan.net.tw/m1.aspx?sNo=0002064",
+      "emergencyNote": "110 is police and 119 covers fire and ambulance. 1990 is the 24-hour Foreign Resident Helpline, free from within Taiwan and answered in English, Japanese, Vietnamese, Indonesian and Thai."
+    },
+    {
+      "code": "TJ",
+      "name": "Tajikistan",
+      "capital": "Dushanbe",
+      "lat": 38.56004,
+      "lng": 68.77388,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "102",
+        "103",
+        "101"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/tajikistan",
+      "emergencyNote": "Sourced from UK FCDO travel advice."
+    },
+    {
+      "code": "TZ",
+      "name": "Tanzania",
+      "capital": "Dodoma",
+      "lat": -6.79807,
+      "lng": 39.2664,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "115"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/tanzania",
+      "emergencyNote": "112 unified (Tanzania Emergency Number), 115 police."
+    },
+    {
+      "code": "TH",
+      "name": "Thailand",
+      "capital": "Bangkok",
+      "lat": 13.75195,
+      "lng": 100.5147,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "191",
+        "1669",
+        "199"
+      ],
+      "emergencyServices": {
+        "police": "191",
+        "ambulance": "1669",
+        "fire": "199"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.thailand.go.th/issue-focus-detail/003_003",
+      "emergencyNote": "Tourist Police: 1155 (Chinese available)"
+    },
+    {
+      "code": "TL",
+      "name": "Timor-Leste",
+      "capital": "Dili",
+      "lat": -8.55939,
+      "lng": 125.57946,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "331",
+        "115"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/timor-leste",
+      "emergencyNote": "112 unified, 115 ambulance."
+    },
+    {
+      "code": "TG",
+      "name": "Togo",
+      "capital": "Lomé",
+      "lat": 6.13388,
+      "lng": 1.22081,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "117",
+        "118"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/togo",
+      "emergencyNote": "117 police, 118 fire."
+    },
+    {
+      "code": "TK",
+      "name": "Tokelau",
+      "capital": "Fakaofo",
+      "lat": -9.37356,
+      "lng": -171.24148,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "NZ dependency."
+    },
+    {
+      "code": "TO",
+      "name": "Tonga",
+      "capital": "Nuku'alofa",
+      "lat": -21.13851,
+      "lng": -175.22056,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "922",
+        "933"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/tonga",
+      "emergencyNote": "911 police/general, 922 ambulance, 933 fire."
+    },
+    {
+      "code": "TT",
+      "name": "Trinidad and Tobago",
+      "capital": "Port of Spain",
+      "lat": 10.652,
+      "lng": -61.51703,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999",
+        "990",
+        "811"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/trinidad-and-tobago",
+      "emergencyNote": "999 police, 990 fire/ambulance, 811 ambulance (EHS)."
+    },
+    {
+      "code": "TN",
+      "name": "Tunisia",
+      "capital": "Tunis",
+      "lat": 36.80278,
+      "lng": 10.17968,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "197",
+        "190",
+        "198"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/tunisia",
+      "emergencyNote": "197 police, 190 ambulance (SAMU), 198 civil protection/fire."
+    },
+    {
+      "code": "TR",
+      "name": "Turkey",
+      "capital": "Ankara",
+      "lat": 39.92918,
+      "lng": 32.86245,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": {
+        "police": "112",
+        "ambulance": "112",
+        "fire": "112"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.112.gov.tr/hakkimizda",
+      "emergencyNote": "112 is the single national emergency number (legacy 155 police / 110 fire still connect); Tourist Police (Istanbul): +90-212-527-4503"
+    },
+    {
+      "code": "TM",
+      "name": "Turkmenistan",
+      "capital": "Ashgabat",
+      "lat": 37.95,
+      "lng": 58.3833,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "02",
+        "03",
+        "01"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/turkmenistan",
+      "emergencyNote": "01 fire, 02 police, 03 ambulance."
+    },
+    {
+      "code": "TC",
+      "name": "Turks and Caicos Islands",
+      "capital": "Cockburn Town",
+      "lat": 21.46077,
+      "lng": -71.14,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911",
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/turks-and-caicos-islands",
+      "emergencyNote": "British Overseas Territory."
+    },
+    {
+      "code": "TV",
+      "name": "Tuvalu",
+      "capital": "Funafuti",
+      "lat": -8.51665,
+      "lng": 179.21665,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/tuvalu",
+      "emergencyNote": "911 emergency."
+    },
+    {
+      "code": "UG",
+      "name": "Uganda",
+      "capital": "Kampala",
+      "lat": 0.31861,
+      "lng": 32.58138,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999",
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/uganda",
+      "emergencyNote": "999 police, 112 mobile emergency."
+    },
+    {
+      "code": "UA",
+      "name": "Ukraine",
+      "capital": "Kyiv",
+      "lat": 50.43531,
+      "lng": 30.51468,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "101",
+        "102",
+        "103"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/ukraine",
+      "emergencyNote": "112 universal, 101 fire, 102 police, 103 ambulance, 104 gas."
+    },
+    {
+      "code": "AE",
+      "name": "United Arab Emirates",
+      "capital": "Abu Dhabi",
+      "lat": 24.46668,
+      "lng": 54.36659,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999",
+        "998",
+        "997"
+      ],
+      "emergencyServices": {
+        "police": "999",
+        "ambulance": "998 / 999",
+        "fire": "997"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://u.ae/en/information-and-services/justice-safety-and-the-law/Safety/handling-emergencies",
+      "emergencyNote": "999 police, 998 ambulance, 997 fire (Civil Defence), 996 coastguard. 901 is the police non-emergency line."
+    },
+    {
+      "code": "GB",
+      "name": "United Kingdom",
+      "capital": "London",
+      "lat": 51.50194,
+      "lng": -0.11867,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999",
+        "112"
+      ],
+      "emergencyServices": {
+        "police": "999 / 112",
+        "ambulance": "999 / 112",
+        "fire": "999 / 112"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/guidance/999-and-112-the-uks-national-emergency-numbers",
+      "emergencyNote": "101 for non-emergency"
+    },
+    {
+      "code": "US",
+      "name": "United States",
+      "capital": "Washington, D.C.",
+      "lat": 38.90149,
+      "lng": -77.01136,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": {
+        "police": "911 (Universal)",
+        "ambulance": "911",
+        "fire": "911"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://www.911.gov/calling-911/",
+      "emergencyNote": "911 universal; 311 for non-emergency"
+    },
+    {
+      "code": "UM",
+      "name": "United States Minor Outlying Islands",
+      "capital": "United States Minor Outlying Islands",
+      "lat": 19.3,
+      "lng": 166.63333,
+      "coordSource": "country centroid (no capital)",
+      "emergencyNumbers": [],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "Mostly uninhabited US possessions (Baker, Howland, Jarvis, Johnston Atoll, Kingman Reef, Midway, Navassa, Palmyra, Wake) — no standing civilian emergency number. Military or permit-holder evacuations only."
+    },
+    {
+      "code": "VI",
+      "name": "United States Virgin Islands",
+      "capital": "Charlotte Amalie",
+      "lat": 18.34146,
+      "lng": -64.93352,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "911"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/virgin-islands-u-s",
+      "emergencyNote": "US territory. US 988 and other federal crisis lines reachable."
+    },
+    {
+      "code": "UY",
+      "name": "Uruguay",
+      "capital": "Montevideo",
+      "lat": -34.90538,
+      "lng": -56.18682,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "104"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/uruguay",
+      "emergencyNote": "911 unified emergency, 104 fire, 105 ambulance."
+    },
+    {
+      "code": "UZ",
+      "name": "Uzbekistan",
+      "capital": "Tashkent",
+      "lat": 41.30383,
+      "lng": 69.26882,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "102",
+        "103",
+        "101",
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/uzbekistan",
+      "emergencyNote": "102 police, 103 ambulance, 101 fire, 112 unified."
+    },
+    {
+      "code": "VU",
+      "name": "Vanuatu",
+      "capital": "Port Vila",
+      "lat": -17.73335,
+      "lng": 168.31664,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/vanuatu",
+      "emergencyNote": "Sourced from Government of Canada travel advice."
+    },
+    {
+      "code": "VA",
+      "name": "Vatican City",
+      "capital": "Vatican City",
+      "lat": 41.90328,
+      "lng": 12.45339,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "112",
+        "113",
+        "115",
+        "118"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": false,
+      "emergencySource": null,
+      "emergencyNote": "Uses Italian emergency numbers. Vatican Gendarmerie directly: +39 06 6982."
+    },
+    {
+      "code": "VE",
+      "name": "Venezuela",
+      "capital": "Caracas",
+      "lat": 10.50294,
+      "lng": -66.91898,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "911",
+        "171"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/venezuela",
+      "emergencyNote": "911 emergency (Caracas), 171 national emergency. 0800-SALUD for health triage."
+    },
+    {
+      "code": "VN",
+      "name": "Vietnam",
+      "capital": "Hanoi",
+      "lat": 21.03527,
+      "lng": 105.84807,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "113",
+        "115",
+        "114"
+      ],
+      "emergencyServices": {
+        "police": "113",
+        "ambulance": "115",
+        "fire": "114"
+      },
+      "emergencyVerified": true,
+      "emergencySource": "https://congan.dienbien.gov.vn/Danh-muc-tin-tuc/tong-hop-cac-so-dien-thoai-khan-cap-quoc-gia-ghi-nho-de-bao-ve-minh-va-ho-tro-nguoi-khac-13182.html",
+      "emergencyNote": "Vietnam tourism hotline: 1800 599 909 (toll-free)"
+    },
+    {
+      "code": "WF",
+      "name": "Wallis and Futuna",
+      "capital": "Mata-Utu",
+      "lat": -13.28204,
+      "lng": -176.17402,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "112",
+        "15",
+        "17",
+        "18"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/wallis-and-futuna",
+      "emergencyNote": "French overseas collectivity — uses French emergency numbering."
+    },
+    {
+      "code": "EH",
+      "name": "Western Sahara",
+      "capital": "El Aaiún",
+      "lat": 27.16311,
+      "lng": -13.21631,
+      "coordSource": "Photon OSM",
+      "emergencyNumbers": [
+        "150"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/western-sahara",
+      "emergencyNote": "Disputed territory — in Moroccan-controlled areas, emergency numbers follow Morocco: 150 police, 177 royal gendarmerie, 15 ambulance, 19 fire (SAMU 141)."
+    },
+    {
+      "code": "YE",
+      "name": "Yemen",
+      "capital": "Sana'a",
+      "lat": 15.35668,
+      "lng": 44.20465,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "191",
+        "199"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://findahelpline.com",
+      "emergencyNote": "191 police, 199 fire/ambulance. Varies by control area."
+    },
+    {
+      "code": "ZM",
+      "name": "Zambia",
+      "capital": "Lusaka",
+      "lat": -15.4147,
+      "lng": 28.28138,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "991",
+        "993",
+        "999"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://www.gov.uk/foreign-travel-advice/zambia",
+      "emergencyNote": "991 ambulance, 993 fire, 999 police."
+    },
+    {
+      "code": "ZW",
+      "name": "Zimbabwe",
+      "capital": "Harare",
+      "lat": -17.81584,
+      "lng": 31.04276,
+      "coordSource": "Natural Earth populated places",
+      "emergencyNumbers": [
+        "999",
+        "112",
+        "993",
+        "995"
+      ],
+      "emergencyServices": null,
+      "emergencyVerified": true,
+      "emergencySource": "https://travel.gc.ca/destinations/zimbabwe",
+      "emergencyNote": "999 police, 112 ambulance (mobile), 993 fire, 995 medical."
+    }
+  ]
+}

@@ -29,7 +29,8 @@ function StatusBadge({ status }) {
 }
 
 export default function HospitalDashboard() {
-  const { token } = useAuth();
+  const { token, user } = useAuth();
+  const isDemo = Boolean(user?.isDemo);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -214,8 +215,8 @@ export default function HospitalDashboard() {
                     id="hospital-lat"
                     type="number"
                     step="any"
-                    min="4"
-                    max="14"
+                    min="-90"
+                    max="90"
                     placeholder="e.g. 6.5244"
                     value={onboardForm.lat}
                     onChange={(event) =>
@@ -231,8 +232,8 @@ export default function HospitalDashboard() {
                     id="hospital-lng"
                     type="number"
                     step="any"
-                    min="2"
-                    max="15"
+                    min="-180"
+                    max="180"
                     placeholder="e.g. 3.3792"
                     value={onboardForm.lng}
                     onChange={(event) =>
@@ -244,7 +245,7 @@ export default function HospitalDashboard() {
                 </div>
               </div>
               <p className="field-hint">
-                Coordinates must be inside Nigeria. They power public emergency search.
+                Coordinates work worldwide (latitude -90 to 90, longitude -180 to 180) and power public emergency search.
               </p>
               <button type="submit" className="btn btn--primary" disabled={busy === 'onboard'}>
                 {busy === 'onboard' ? (
@@ -289,6 +290,17 @@ export default function HospitalDashboard() {
             </button>
           </div>
         </div>
+
+        {isDemo ? (
+          <div className="demo-banner" role="status">
+            <AlertTriangle size={18} aria-hidden="true" />
+            <p>
+              <strong>Demo hospital account:</strong> this is a made-up demo hospital.
+              Its doctors, invitations and appointments are sample data only and never
+              reach real people.
+            </p>
+          </div>
+        ) : null}
 
         {notice ? (
           <p className="form-success" role="status">

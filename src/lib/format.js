@@ -53,7 +53,7 @@ export function directionsUrl(hospital, origin) {
   if (Number.isFinite(hospital.lat) && Number.isFinite(hospital.lng)) {
     params.set('destination', `${hospital.lat},${hospital.lng}`);
   } else {
-    params.set('destination', `${hospital.name}, Nigeria`);
+    params.set('destination', hospital.name);
   }
 
   if (origin && Number.isFinite(origin.lat) && Number.isFinite(origin.lng)) {

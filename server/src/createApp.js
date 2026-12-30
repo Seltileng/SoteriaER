@@ -3,8 +3,9 @@ import express from 'express';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 
-import { createRequireAuth, requireRole } from './auth.js';
+import { createOptionalAuth, createRequireAuth, requireRole } from './auth.js';
 import { loadEncryptionKey } from './crypto.js';
+import { createPhotonGeocoder } from './geocode.js';
 import { createPaystackProvider } from './payments.js';
 import { registerPlatformRoutes } from './platformRoutes.js';
 import {
@@ -42,6 +43,7 @@ export function createApp({
   paystackSecretKey = process.env.PAYSTACK_SECRET_KEY,
   paymentCallbackUrl = '',
   ngnPerUsd = Number(process.env.NGN_PER_USD) || 1600,
+  geocoder = null,
   app = express(),
 } = {}) {
   if (!repository) throw new Error('createApp requires a repository.');
@@ -76,8 +78,18 @@ export function createApp({
   });
 
   const requireAuth = createRequireAuth({ repository, verifyToken });
+  const optionalAuth = createOptionalAuth({ repository, verifyToken });
   const requireStaff = [requireAuth, requireRole('staff', 'hospital')];
   const requireAdmin = [requireAuth, requireRole('admin')];
+
+  function wantsDemoMode(req) {
+    const value = String(req.query?.demo ?? '').trim().toLowerCase();
+    return ['1', 'true', 'yes'].includes(value);
+  }
+
+  function isDemoRow(row) {
+    return Boolean(row?.is_demo ?? row?.isDemo);
+  }
 
   async function logAdminAction(req, action, entityType, entityId, details = {}) {
     if (typeof repository.createAuditLog !== 'function') return;
@@ -102,11 +114,15 @@ export function createApp({
 
   app.get(
     '/api/hospitals',
+    optionalAuth,
     asyncHandler(async (req, res) => {
       const origin = parseCoordinateQuery(req.query);
+      // Demo accounts always see demo-only results. Explicit test mode shows
+      // demo-only results to anyone; real and demo rows are never mixed.
+      const demoMode = Boolean(req.profile?.is_demo) || wantsDemoMode(req);
       const rows = await repository.listVerifiedHospitals();
       const hospitals = rows
-        .filter((row) => row.verified)
+        .filter((row) => row.verified && isDemoRow(row) === demoMode)
         .map((row) => serializeHospital(row, origin));
       res.json(sortPublicHospitals(hospitals));
     }),
@@ -117,24 +133,70 @@ export function createApp({
     max: alertRateLimit.max ?? 10,
     standardHeaders: true,
     legacyHeaders: false,
-    message: { error: 'Too many alerts. Please call the hospital or 112.' },
+    message: { error: 'Too many alerts. Please call the hospital or your local emergency number.' },
   });
 
   app.post(
     '/api/alerts',
+    optionalAuth,
     alertLimiter,
     asyncHandler(async (req, res) => {
       const { hospitalId, note } = validateAlert(req.body);
       const hospital = await repository.getHospitalById(hospitalId);
-      // Unverified hospitals are not public, so alerts to them look like 404.
-      if (!hospital || !hospital.verified) {
+      const demoMode = Boolean(req.profile?.is_demo) || wantsDemoMode(req);
+      // Unverified hospitals are not public, and demo/real rows never mix.
+      if (!hospital || !hospital.verified || isDemoRow(hospital) !== demoMode) {
         throw new HttpError(404, 'That hospital is no longer listed.');
       }
       const alert = await repository.createAlert({
         hospital_id: hospital.id,
         note,
+        is_demo: isDemoRow(hospital),
       });
       res.status(201).json(serializeAlert(alert));
+    }),
+  );
+
+  // ---- Geocoder proxy (Photon / OpenStreetMap) ----------------------------
+  const resolvedGeocoder = geocoder || createPhotonGeocoder();
+  const geocodeLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Too many location searches. Please wait a moment and try again.' },
+  });
+  const geocodeAttribution = {
+    text: 'Search by Photon · © OpenStreetMap contributors',
+    photonUrl: 'https://photon.komoot.io/',
+    osmUrl: 'https://www.openstreetmap.org/copyright',
+  };
+
+  app.get(
+    '/api/geocode/search',
+    geocodeLimiter,
+    asyncHandler(async (req, res) => {
+      const q = String(req.query?.q ?? '').trim();
+      if (q.length < 2) throw new HttpError(400, 'Enter at least 2 characters to search.');
+      if (q.length > 120) throw new HttpError(400, 'Search text is too long.');
+      const results = await resolvedGeocoder.search(q, {
+        limit: 5,
+        lang: String(req.query?.lang || 'en'),
+      });
+      res.json({ results, attribution: geocodeAttribution });
+    }),
+  );
+
+  app.get(
+    '/api/geocode/reverse',
+    geocodeLimiter,
+    asyncHandler(async (req, res) => {
+      const origin = parseCoordinateQuery(req.query);
+      if (!origin) throw new HttpError(400, 'Both lat and lng are required.');
+      const place = await resolvedGeocoder.reverse(origin.lat, origin.lng, {
+        lang: String(req.query?.lang || 'en'),
+      });
+      res.json({ place, attribution: geocodeAttribution });
     }),
   );
 
@@ -146,12 +208,20 @@ export function createApp({
     return id;
   }
 
+  async function requireStaffHospital(req) {
+    const hospital = await repository.getHospitalById(staffHospitalId(req));
+    if (!hospital) throw new HttpError(404, 'No hospital is linked to this staff account.');
+    if (isDemoRow(hospital) !== Boolean(req.profile.is_demo)) {
+      throw new HttpError(403, 'This account cannot access that hospital.');
+    }
+    return hospital;
+  }
+
   app.get(
     '/api/staff/hospital',
     ...requireStaff,
     asyncHandler(async (req, res) => {
-      const hospital = await repository.getHospitalById(staffHospitalId(req));
-      if (!hospital) throw new HttpError(404, 'No hospital is linked to this staff account.');
+      const hospital = await requireStaffHospital(req);
       res.json(serializeHospital(hospital));
     }),
   );
@@ -161,6 +231,7 @@ export function createApp({
     ...requireStaff,
     asyncHandler(async (req, res) => {
       const patch = validateStaffPatch(req.body);
+      await requireStaffHospital(req);
       const updated = await repository.updateHospital(staffHospitalId(req), patch);
       if (!updated) throw new HttpError(404, 'No hospital is linked to this staff account.');
       res.json(serializeHospital(updated));
@@ -171,6 +242,7 @@ export function createApp({
     '/api/staff/alerts',
     ...requireStaff,
     asyncHandler(async (req, res) => {
+      await requireStaffHospital(req);
       const rows = await repository.listAlertsForHospital(staffHospitalId(req));
       res.json(rows.map(serializeAlert));
     }),
@@ -183,7 +255,9 @@ export function createApp({
     ...requireAdmin,
     asyncHandler(async (req, res) => {
       const rows = await repository.listAllHospitals();
-      res.json(rows.map((row) => serializeHospital(row)));
+      // Demo rows are managed by the seed/remove scripts and never mixed into
+      // the real admin hospital list.
+      res.json(rows.filter((row) => !isDemoRow(row)).map((row) => serializeHospital(row)));
     }),
   );
 
@@ -239,6 +313,7 @@ export function createApp({
   registerPlatformRoutes(app, {
     repository,
     requireAuth,
+    optionalAuth,
     requireRole,
     encryptionKey: resolvedKey,
     paymentProvider: resolvedProvider,

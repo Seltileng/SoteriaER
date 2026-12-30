@@ -57,7 +57,7 @@ function toFiniteNumber(value) {
 /**
  * DB row (snake_case) -> public API shape (camelCase).
  * Exactly: id, name, phone, lat, lng, accepting, beds, oxygen, blood,
- * verified, updatedAt, distanceKm, stale.
+ * verified, isDemo, updatedAt, distanceKm, stale.
  */
 export function serializeHospital(row, origin = null, now = Date.now()) {
   const lat = toFiniteNumber(row.lat);
@@ -79,6 +79,7 @@ export function serializeHospital(row, origin = null, now = Date.now()) {
     oxygen: Boolean(row.oxygen),
     blood: Boolean(row.blood),
     verified: Boolean(row.verified),
+    isDemo: Boolean(row.is_demo ?? row.isDemo),
     updatedAt,
     distanceKm: distance != null ? Math.round(distance * 100) / 100 : null,
     stale: isStale(updatedAt, now),
@@ -90,6 +91,7 @@ export function serializeAlert(row) {
     id: row.id != null ? String(row.id) : null,
     hospitalId: row.hospital_id ?? row.hospitalId ?? null,
     note: row.note ? String(row.note) : '',
+    isDemo: Boolean(row.is_demo ?? row.isDemo),
     createdAt: row.created_at ?? row.createdAt ?? null,
   };
 }

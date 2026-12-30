@@ -61,6 +61,7 @@ function StatusBadge({ status }) {
 
 export default function PatientDashboard() {
   const { token, user } = useAuth();
+  const isDemo = Boolean(user?.isDemo);
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [tab, setTab] = useState('find');
@@ -119,7 +120,7 @@ export default function PatientDashboard() {
     try {
       const [dash, docs, causeRows, prof, receiptRows, reportRows] = await Promise.all([
         fetchPatientDashboard(token),
-        fetchDoctors(),
+        fetchDoctors({ token, demo: isDemo }),
         fetchCauses(),
         fetchPatientProfile(token),
         fetchPatientReceipts(token),
@@ -144,7 +145,7 @@ export default function PatientDashboard() {
     } finally {
       setLoading(false);
     }
-  }, [token]);
+  }, [token, isDemo]);
 
   useEffect(() => {
     loadAll();
@@ -210,7 +211,7 @@ export default function PatientDashboard() {
     setNotice('');
     setSlotsLoading(true);
     try {
-      const rows = await fetchDoctorAvailability(doctor.id);
+      const rows = await fetchDoctorAvailability(doctor.id, { token, demo: isDemo });
       setSlots(Array.isArray(rows) ? rows : []);
     } catch (err) {
       setError(err?.message || 'Could not load availability.');
@@ -250,9 +251,11 @@ export default function PatientDashboard() {
       });
       const appt = result?.appointment;
       setNotice(
-        appt?.isEmergency
-          ? 'Emergency consultation confirmed. Emergency care is always free.'
-          : 'Appointment reserved. Complete payment to confirm your consultation.',
+        appt?.isDemo
+          ? 'Demo consultation confirmed. This booking exists only in demo data; no real clinician is contacted and no payment is taken.'
+          : appt?.isEmergency
+            ? 'Emergency consultation confirmed. Emergency care is always free.'
+            : 'Appointment reserved. Complete payment to confirm your consultation.',
       );
       setSelectedSlotId('');
       setSlots((rows) => rows.filter((slot) => slot.id !== selectedSlotId));
@@ -298,7 +301,7 @@ export default function PatientDashboard() {
     setRescheduleSlotId('');
     setRescheduleSlots([]);
     try {
-      const rows = await fetchDoctorAvailability(appointment.doctorId);
+      const rows = await fetchDoctorAvailability(appointment.doctorId, { token, demo: isDemo });
       setRescheduleSlots(Array.isArray(rows) ? rows : []);
     } catch (err) {
       setError(err?.message || 'Could not load slots for rescheduling.');
@@ -446,6 +449,17 @@ export default function PatientDashboard() {
           </div>
         </div>
 
+        {isDemo ? (
+          <div className="demo-banner" role="status">
+            <ShieldAlert size={18} aria-hidden="true" />
+            <p>
+              <strong>Demo account:</strong> you can only see demo doctors, demo
+              hospitals and your own demo bookings. Nothing here is real and no
+              payment is taken.
+            </p>
+          </div>
+        ) : null}
+
         {notice ? (
           <p className="form-success" role="status">
             <CheckCircle2 size={16} aria-hidden="true" />
@@ -527,8 +541,14 @@ export default function PatientDashboard() {
             <section className="panel" aria-labelledby="find-doctors-title">
               <div className="panel__head">
                 <div>
-                  <h2 id="find-doctors-title">Verified doctors</h2>
-                  <p>Only doctors approved by Soteria admins are listed.</p>
+                  <h2 id="find-doctors-title">
+                    {isDemo ? 'Demo doctors' : 'Verified doctors'}
+                  </h2>
+                  <p>
+                    {isDemo
+                      ? 'Demo account mode only shows the seeded demo doctor. Not a real clinician.'
+                      : 'Only doctors approved by Soteria admins are listed.'}
+                  </p>
                 </div>
               </div>
               <div className="search-field">
@@ -555,6 +575,9 @@ export default function PatientDashboard() {
                           <h3>
                             Dr {doctor.fullName}
                             {doctor.hospitalName ? ` · ${doctor.hospitalName}` : ' · Solo practice'}
+                            {doctor.isDemo ? (
+                              <span className="tag demo-tag">Demo, not real</span>
+                            ) : null}
                           </h3>
                           <p>{doctor.specialty || 'General practice'}</p>
                         </div>
@@ -720,9 +743,9 @@ export default function PatientDashboard() {
                       </strong>
                     </div>
                     <p className="field-hint">
-                      Doctor receives the fee minus a 4% Soteria platform fee. If a
-                      doctor is hospital-affiliated, the hospital receives 1%. Solo
-                      doctors keep the hospital share.
+                      {isDemo
+                        ? 'Demo bookings are free, never charged, and never sent to a real doctor or hospital.'
+                        : 'Doctor receives the fee minus a 4% Soteria platform fee. If a doctor is hospital-affiliated, the hospital receives 1%. Solo doctors keep the hospital share.'}
                     </p>
                   </div>
 
@@ -736,7 +759,11 @@ export default function PatientDashboard() {
                     ) : (
                       <Stethoscope size={18} aria-hidden="true" />
                     )}
-                    {isEmergency ? 'Confirm free emergency consultation' : 'Reserve and continue to payment'}
+                    {isDemo
+                      ? 'Confirm demo consultation (free)'
+                      : isEmergency
+                        ? 'Confirm free emergency consultation'
+                        : 'Reserve and continue to payment'}
                   </button>
                 </form>
               )}
@@ -758,7 +785,11 @@ export default function PatientDashboard() {
                   <CalendarClock size={28} />
                 </span>
                 <h3>No appointments yet</h3>
-                <p>Find a verified doctor to book your first virtual consultation.</p>
+                <p>
+                  {isDemo
+                    ? 'Book the demo doctor to test the demo booking flow.'
+                    : 'Find a verified doctor to book your first virtual consultation.'}
+                </p>
                 <div className="state-panel__actions">
                   <button type="button" className="btn btn--primary" onClick={() => setTab('find')}>
                     Find a doctor
@@ -775,7 +806,8 @@ export default function PatientDashboard() {
                         <div>
                           <h3>
                             Dr {appt.doctorName || 'Doctor'}{' '}
-                            {appt.isEmergency ? <span className="tag tag--emergency">Emergency</span> : null}
+                            {appt.isEmergency ? <span className="tag tag--emergency">Emergency</span> : null}{' '}
+                            {appt.isDemo ? <span className="tag demo-tag">Demo, not real</span> : null}
                           </h3>
                           <p>{formatDateTime(appt.startsAt)}</p>
                         </div>
@@ -785,7 +817,9 @@ export default function PatientDashboard() {
                         </div>
                       </div>
                       <p className="portal-card__body">
-                        {appt.isEmergency
+                        {appt.isDemo
+                          ? 'Demo consultation — no real clinician is contacted and no payment is taken.'
+                          : appt.isEmergency
                           ? 'Free emergency consultation — no fee, commission or donation.'
                           : `${formatMinor(appt.feeMinor, appt.currency)} consultation${
                               appt.donationMinor
@@ -812,7 +846,7 @@ export default function PatientDashboard() {
                       ) : null}
 
                       <div className="portal-card__actions">
-                        {appt.status === 'pending_payment' && !appt.isEmergency ? (
+                        {appt.status === 'pending_payment' && !appt.isEmergency && !appt.isDemo ? (
                           <button
                             type="button"
                             className="btn btn--primary btn--sm"

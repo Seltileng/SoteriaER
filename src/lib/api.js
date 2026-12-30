@@ -97,20 +97,28 @@ function unwrapHospital(payload) {
   return payload;
 }
 
-export async function fetchHospitals({ lat, lng, signal } = {}) {
+export async function fetchHospitals({ lat, lng, signal, token = null, demo = false } = {}) {
   const query = new URLSearchParams();
   if (Number.isFinite(lat)) query.set('lat', String(lat));
   if (Number.isFinite(lng)) query.set('lng', String(lng));
+  if (demo) query.set('demo', '1');
   const suffix = query.toString() ? `?${query.toString()}` : '';
-  const data = await apiRequest(`/api/hospitals${suffix}`, { signal });
-  // Public results are verified-only; filter defensively in case an upstream
-  // response ever includes an unverified row.
-  return normalizeHospitals(data).filter((hospital) => hospital.verified);
+  const data = await apiRequest(`/api/hospitals${suffix}`, {
+    signal,
+    token: token || undefined,
+  });
+  // Public results are verified-only and never mix real and demo rows; filter
+  // defensively in case an upstream response ever includes the wrong mode.
+  return normalizeHospitals(data).filter(
+    (hospital) => hospital.verified && hospital.isDemo === Boolean(demo),
+  );
 }
 
-export async function sendAlert({ hospitalId, note }) {
-  return apiRequest('/api/alerts', {
+export async function sendAlert({ hospitalId, note, token = null, demo = false }) {
+  const suffix = demo ? '?demo=1' : '';
+  return apiRequest(`/api/alerts${suffix}`, {
     method: 'POST',
+    token: token || undefined,
     body: { hospitalId, note },
   });
 }

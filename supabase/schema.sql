@@ -53,7 +53,7 @@ create trigger hospitals_touch_updated_at
 create table if not exists public.profiles (
   user_id     uuid primary key references auth.users (id) on delete cascade,
   role        text not null default 'user'
-              constraint profiles_role_check check (role in ('user', 'staff', 'admin')),
+              constraint profiles_role_check check (role in ('user', 'doctor', 'hospital', 'staff', 'admin')),
   full_name   text,
   phone       text,
   hospital_id uuid references public.hospitals (id) on delete set null,
@@ -67,7 +67,7 @@ alter table public.profiles add column if not exists phone text;
 alter table public.profiles alter column role set default 'user';
 alter table public.profiles drop constraint if exists profiles_role_check;
 alter table public.profiles add constraint profiles_role_check
-  check (role in ('user', 'staff', 'admin'));
+  check (role in ('user', 'doctor', 'hospital', 'staff', 'admin'));
 alter table public.profiles drop constraint if exists profiles_staff_needs_hospital;
 alter table public.profiles add constraint profiles_staff_needs_hospital
   check (role <> 'staff' or hospital_id is not null);

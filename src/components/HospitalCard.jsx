@@ -38,7 +38,8 @@ export default function HospitalCard({
 }) {
   const headingId = useId();
   const availability = availabilityOf(hospital);
-  const phoneHref = telHref(hospital.phone);
+  const isDemo = Boolean(hospital.isDemo);
+  const phoneHref = isDemo ? '' : telHref(hospital.phone);
   const updatedLabel = hospital.updatedAt
     ? `${hospital.stale ? 'Last confirmed' : 'Updated'} ${formatRelativeTime(hospital.updatedAt)}`
     : 'Update time unknown';
@@ -75,7 +76,12 @@ export default function HospitalCard({
       <div className="hospital-card__identity">
         <h3 id={headingId}>{hospital.name}</h3>
         <div className="hospital-card__meta">
-          {hospital.verified ? (
+          {isDemo ? (
+            <span className="demo-tag">
+              <ShieldAlert size={15} aria-hidden="true" />
+              Demo, not a real hospital
+            </span>
+          ) : hospital.verified ? (
             <span className="verified-tag">
               <BadgeCheck size={15} aria-hidden="true" />
               Verified listing
@@ -88,6 +94,13 @@ export default function HospitalCard({
           )}
         </div>
       </div>
+
+      {isDemo ? (
+        <p className="demo-card-note" role="note">
+          Sample test data only. Phone calls and directions are disabled; alerts
+          stay inside demo data and never reach real people.
+        </p>
+      ) : null}
 
       <div className="capability-grid" role="group" aria-label="Reported capacity">
         {CAPABILITIES.map(({ key, label, Icon }) => {
@@ -118,7 +131,12 @@ export default function HospitalCard({
       </p>
 
       <div className="hospital-card__actions">
-        {phoneHref ? (
+        {isDemo ? (
+          <button type="button" className="btn btn--call" disabled title="Disabled for demo hospitals">
+            <PhoneCall size={17} aria-hidden="true" />
+            Call
+          </button>
+        ) : phoneHref ? (
           <a
             className="btn btn--call"
             href={phoneHref}
@@ -134,16 +152,23 @@ export default function HospitalCard({
           </button>
         )}
 
-        <a
-          className="btn btn--outline"
-          href={directionsUrl(hospital, origin)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Navigation size={17} aria-hidden="true" />
-          Directions
-          <span className="sr-only"> (opens in a new tab)</span>
-        </a>
+        {isDemo ? (
+          <button type="button" className="btn btn--outline" disabled title="Disabled for demo hospitals">
+            <Navigation size={17} aria-hidden="true" />
+            Directions
+          </button>
+        ) : (
+          <a
+            className="btn btn--outline"
+            href={directionsUrl(hospital, origin)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Navigation size={17} aria-hidden="true" />
+            Directions
+            <span className="sr-only"> (opens in a new tab)</span>
+          </a>
+        )}
 
         <button
           type="button"

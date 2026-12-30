@@ -13,7 +13,7 @@ import { telHref } from '../lib/format';
 const QUICK_NOTES = ['Heavy bleeding', 'Head injury', 'Trouble breathing', 'Child'];
 const MAX_NOTE = 240;
 
-export default function AlertModal({ hospital, open, onClose, onSent }) {
+export default function AlertModal({ hospital, open, onClose, onSent, token = null }) {
   const [note, setNote] = useState('');
   const [status, setStatus] = useState('idle');
   const [error, setError] = useState('');
@@ -29,6 +29,7 @@ export default function AlertModal({ hospital, open, onClose, onSent }) {
 
   if (!hospital) return null;
 
+  const isDemo = Boolean(hospital.isDemo);
   const sending = status === 'sending';
   const close = () => {
     if (!sending) onClose?.();
@@ -48,25 +49,38 @@ export default function AlertModal({ hospital, open, onClose, onSent }) {
     setStatus('sending');
     setError('');
     try {
-      await sendAlert({ hospitalId: hospital.id, note: note.trim() });
+      await sendAlert({
+        hospitalId: hospital.id,
+        note: note.trim(),
+        token: isDemo ? token : null,
+        demo: isDemo,
+      });
       setStatus('success');
       onSent?.(hospital.id);
     } catch (requestError) {
       setStatus('error');
       setError(
         requestError?.message ||
-          "The alert could not be sent. Call the hospital or 112 instead.",
+          "The alert could not be sent. Call the hospital or your local emergency number instead.",
       );
     }
   };
 
-  const callLink = telHref(hospital.phone);
+  const callLink = isDemo ? '' : telHref(hospital.phone);
 
   return (
     <Modal
       open={open}
       onClose={close}
-      title={status === 'success' ? 'Alert sent' : 'Alert hospital'}
+      title={
+        status === 'success'
+          ? isDemo
+            ? 'Demo alert saved'
+            : 'Alert sent'
+          : isDemo
+            ? 'Demo alert (sample data)'
+            : 'Alert hospital'
+      }
       dismissible={!sending}
       size="sm"
     >
@@ -75,17 +89,30 @@ export default function AlertModal({ hospital, open, onClose, onSent }) {
           <span className="alert-success__icon" aria-hidden="true">
             <CheckCircle2 size={30} />
           </span>
-          <h3>Alert sent to {hospital.name}</h3>
+          <h3>
+            {isDemo ? 'Demo alert saved for' : 'Alert sent to'} {hospital.name}
+          </h3>
           <p>
-            The hospital has been told to expect a possible crash victim. That does
-            not mean they have accepted the patient.
+            {isDemo
+              ? 'This alert stayed inside demo data. No real hospital or person was contacted.'
+              : 'The hospital has been told to expect a possible crash victim. That does not mean they have accepted the patient.'}
           </p>
           <div className="callout callout--warning">
             <Info size={18} aria-hidden="true" />
             <p>
-              <strong>This is not a bed reservation.</strong> Call the hospital to
-              confirm they can take the patient, or call 112 if the person is in
-              danger.
+              {isDemo ? (
+                <>
+                  <strong>This is not a real alert.</strong> Demo hospitals are not
+                  real hospitals. For a real emergency, call your local emergency
+                  number.
+                </>
+              ) : (
+                <>
+                  <strong>This is not a bed reservation.</strong> Call the hospital to
+                  confirm they can take the patient, or call your local emergency
+                  number if the person is in danger.
+                </>
+              )}
             </p>
           </div>
           <div className="modal-actions">
@@ -104,13 +131,23 @@ export default function AlertModal({ hospital, open, onClose, onSent }) {
         <form className="form-stack" onSubmit={handleSubmit}>
           <p className="alert-hospital-name">{hospital.name}</p>
 
-          <div className="callout callout--warning">
-            <Info size={18} aria-hidden="true" />
-            <p>
-              An alert asks the hospital to prepare. <strong>It is not a guaranteed
-              bed or a promise of care.</strong> Call ahead to confirm.
-            </p>
-          </div>
+          {isDemo ? (
+            <div className="callout callout--warning" role="note">
+              <Info size={18} aria-hidden="true" />
+              <p>
+                <strong>Demo, not a real hospital.</strong> This alert is saved only
+                in demo test data and will never reach a real hospital or person.
+              </p>
+            </div>
+          ) : (
+            <div className="callout callout--warning">
+              <Info size={18} aria-hidden="true" />
+              <p>
+                An alert asks the hospital to prepare. <strong>It is not a guaranteed
+                bed or a promise of care.</strong> Call ahead to confirm.
+              </p>
+            </div>
+          )}
 
           <div className="field">
             <label htmlFor={noteId}>
@@ -173,7 +210,11 @@ export default function AlertModal({ hospital, open, onClose, onSent }) {
               ) : (
                 <BellRing size={17} aria-hidden="true" />
               )}
-              {sending ? 'Sending alert…' : 'Send alert'}
+              {sending
+                ? 'Sending alert…'
+                : isDemo
+                  ? 'Save demo alert'
+                  : 'Send alert'}
             </button>
           </div>
         </form>

@@ -24,7 +24,7 @@ export default function AuthLayout({ eyebrow, title, description, children, foot
               <Info size={17} aria-hidden="true" />
               <p>
                 An alert is a heads-up, not a bed reservation. In a real
-                emergency, call 112.
+                emergency, call your local emergency number.
               </p>
             </div>
           </div>

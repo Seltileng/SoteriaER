@@ -67,11 +67,11 @@ function validate(form) {
   }
   const lat = parseNumber(form.lat);
   const lng = parseNumber(form.lng);
-  if (!Number.isFinite(lat) || lat < 4 || lat > 14) {
-    errors.lat = 'Enter a latitude between 4 and 14 (e.g. 6.5244).';
+  if (!Number.isFinite(lat) || lat < -90 || lat > 90) {
+    errors.lat = 'Enter a latitude between -90 and 90 (e.g. 6.5244).';
   }
-  if (!Number.isFinite(lng) || lng < 2 || lng > 15) {
-    errors.lng = 'Enter a longitude between 2 and 15 (e.g. 3.3792).';
+  if (!Number.isFinite(lng) || lng < -180 || lng > 180) {
+    errors.lng = 'Enter a longitude between -180 and 180 (e.g. 3.3792).';
   }
   return { errors, lat, lng };
 }
@@ -244,8 +244,8 @@ export default function AddHospitalModal({ open, onClose, onCreated, token }) {
         </div>
 
         <p className="field-hint" id="add-hospital-coords-hint">
-          Find these on the hospital&apos;s map pin. In Nigeria, latitude is roughly
-          4–14 and longitude 2–15.
+          Find these on the hospital&apos;s map pin: latitude from -90 to 90
+          (north/south) and longitude from -180 to 180 (east/west).
         </p>
 
         <fieldset className="status-fieldset">

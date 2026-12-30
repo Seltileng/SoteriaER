@@ -55,8 +55,13 @@ function serializeHospitalEssentials(row) {
     oxygen: Boolean(row.oxygen),
     blood: Boolean(row.blood),
     verified: Boolean(row.verified),
+    isDemo: Boolean(row.is_demo ?? row.isDemo),
     updatedAt: row.updated_at ?? row.updatedAt ?? null,
   };
+}
+
+function isDemoRow(row) {
+  return Boolean(row?.is_demo ?? row?.isDemo);
 }
 
 function serializeCredential(row) {
@@ -83,6 +88,7 @@ function serializeDoctorPrivate(row, profile) {
     rejectionReason: row?.rejection_reason || '',
     consultationFeeNgn: row?.consultation_fee_ngn ? row.consultation_fee_ngn / 100 : 0,
     consultationFeeNgnMinor: row?.consultation_fee_ngn || 0,
+    isDemo: isDemoRow(row) || isDemoRow(profile),
     credential: serializeCredential(row?.credential || null),
     createdAt: row?.created_at ?? row?.createdAt ?? null,
     updatedAt: row?.updated_at ?? row?.updatedAt ?? null,
@@ -106,6 +112,7 @@ function serializeDoctorPublic(row, hospital, rating, ngnPerUsd) {
     consultationFeeUsdMinor: usdMinor,
     ratingCount: rating?.count || 0,
     averageRating: showRating ? Math.round(rating.average * 100) / 100 : null,
+    isDemo: isDemoRow(row) || isDemoRow(hospital),
   };
 }
 
@@ -116,6 +123,7 @@ function serializeAvailability(row, booked = false) {
     startsAt: row.starts_at ?? row.startsAt,
     endsAt: row.ends_at ?? row.endsAt,
     booked: Boolean(booked),
+    isDemo: isDemoRow(row),
   };
 }
 
@@ -134,6 +142,7 @@ function serializeAppointment(row, extras = {}) {
     endsAt: row.ends_at ?? row.endsAt,
     status: row.status,
     isEmergency: Boolean(row.is_emergency ?? row.isEmergency),
+    isDemo: isDemoRow(row),
     currency: row.currency || 'NGN',
     feeMinor: row.fee_minor ?? row.feeMinor ?? 0,
     donationMinor: row.donation_minor ?? row.donationMinor ?? 0,
@@ -180,6 +189,7 @@ function serializeReport(row, extras = {}) {
     description: row.description,
     status: row.status,
     resolutionNote: row.resolution_note ?? row.resolutionNote ?? '',
+    isDemo: isDemoRow(row),
     createdAt: row.created_at ?? row.createdAt ?? null,
     updatedAt: row.updated_at ?? row.updatedAt ?? null,
   };
@@ -215,6 +225,7 @@ export function registerPlatformRoutes(
   {
     repository,
     requireAuth,
+    optionalAuth = null,
     requireRole,
     encryptionKey,
     paymentProvider,
@@ -222,6 +233,10 @@ export function registerPlatformRoutes(
     frontendOrigin: _frontendOrigin = 'http://localhost:5173',
   },
 ) {
+  function wantsDemoQuery(req) {
+    const value = String(req.query?.demo ?? '').trim().toLowerCase();
+    return ['1', 'true', 'yes'].includes(value);
+  }
   const cipher = (() => {
     try {
       return createCipher(encryptionKey);
@@ -248,6 +263,7 @@ export function registerPlatformRoutes(
   const requireDoctor = [requireAuth, requireRole('doctor')];
   const requireHospital = [requireAuth, requireRole('hospital', 'staff')];
   const requireAdmin = [requireAuth, requireRole('admin')];
+  const maybeAuth = optionalAuth || ((req, res, next) => next());
 
   async function recordAudit(req, action, entityType, entityId, details = {}) {
     if (typeof repository.createAuditLog !== 'function') return;
@@ -268,7 +284,7 @@ export function registerPlatformRoutes(
     }
   }
 
-  async function notify(userIds, appointmentId, type, title, body, scheduledFor = null) {
+  async function notify(userIds, appointmentId, type, title, body, scheduledFor = null, isDemo = false) {
     if (typeof repository.createNotifications !== 'function') return;
     const rows = [...new Set(userIds.filter(Boolean))].map((userId) => ({
       user_id: userId,
@@ -276,6 +292,7 @@ export function registerPlatformRoutes(
       type,
       title,
       body,
+      is_demo: Boolean(isDemo),
       scheduled_for: scheduledFor || nowIso(),
       status: scheduledFor && new Date(scheduledFor).getTime() > Date.now() ? 'scheduled' : 'sent',
       created_at: nowIso(),
@@ -290,24 +307,28 @@ export function registerPlatformRoutes(
 
   async function scheduleConfirmedNotifications(appointment, doctorName, patientName) {
     const startMs = new Date(appointment.starts_at ?? appointment.startsAt).getTime();
-    const base = {
-      appt: appointment,
-      doctorName,
-      patientName,
-    };
+    const demo = isDemoRow(appointment);
     await notify(
       [appointment.patient_id ?? appointment.patientId],
       appointment.id,
       'confirmation',
-      'Consultation confirmed',
-      `Your virtual consultation with Dr ${doctorName || 'your doctor'} is confirmed for ${new Date(startMs).toLocaleString()}.`,
+      demo ? 'Demo consultation confirmed' : 'Consultation confirmed',
+      demo
+        ? `This is a demo booking with Dr ${doctorName || 'your demo doctor'} for ${new Date(startMs).toLocaleString()}. No real clinician is contacted.`
+        : `Your virtual consultation with Dr ${doctorName || 'your doctor'} is confirmed for ${new Date(startMs).toLocaleString()}.`,
+      null,
+      demo,
     );
     await notify(
       [appointment.doctor_id ?? appointment.doctorId],
       appointment.id,
       'confirmation',
-      'New confirmed consultation',
-      `${patientName || 'A patient'} booked a virtual consultation for ${new Date(startMs).toLocaleString()}.`,
+      demo ? 'New demo consultation' : 'New confirmed consultation',
+      demo
+        ? `${patientName || 'A demo patient'} booked a demo consultation for ${new Date(startMs).toLocaleString()}.`
+        : `${patientName || 'A patient'} booked a virtual consultation for ${new Date(startMs).toLocaleString()}.`,
+      null,
+      demo,
     );
     for (const [offsetHours, label] of [
       [24, '24 hours'],
@@ -320,20 +341,25 @@ export function registerPlatformRoutes(
           appointment.id,
           'reminder',
           `Reminder: consultation in ${label}`,
-          `Your virtual consultation with Dr ${doctorName || 'your doctor'} starts at ${new Date(startMs).toLocaleString()}.`,
+          demo
+            ? `Your demo consultation with Dr ${doctorName || 'your demo doctor'} starts at ${new Date(startMs).toLocaleString()}.`
+            : `Your virtual consultation with Dr ${doctorName || 'your doctor'} starts at ${new Date(startMs).toLocaleString()}.`,
           new Date(when).toISOString(),
+          demo,
         );
         await notify(
           [appointment.doctor_id ?? appointment.doctorId],
           appointment.id,
           'reminder',
           `Reminder: consultation in ${label}`,
-          `Consultation with ${patientName || 'a patient'} starts at ${new Date(startMs).toLocaleString()}.`,
+          demo
+            ? `Demo consultation with ${patientName || 'a demo patient'} starts at ${new Date(startMs).toLocaleString()}.`
+            : `Consultation with ${patientName || 'a patient'} starts at ${new Date(startMs).toLocaleString()}.`,
           new Date(when).toISOString(),
+          demo,
         );
       }
     }
-    if (base) return true;
     return true;
   }
 
@@ -372,19 +398,29 @@ export function registerPlatformRoutes(
     return result;
   }
 
-  async function getOwnedAppointment(id, userId) {
+  async function getOwnedAppointment(id, profileOrUserId) {
+    const profile =
+      typeof profileOrUserId === 'object' && profileOrUserId
+        ? profileOrUserId
+        : { user_id: profileOrUserId, is_demo: false };
     const appointment = await repository.getAppointmentById(id);
     if (!appointment) throw new HttpError(404, 'Appointment not found.');
+    if (isDemoRow(appointment) !== Boolean(profile.is_demo)) {
+      throw new HttpError(404, 'Appointment not found.');
+    }
     const patientId = appointment.patient_id ?? appointment.patientId;
     const doctorId = appointment.doctor_id ?? appointment.doctorId;
-    if (userId !== patientId && userId !== doctorId) {
+    if (profile.user_id !== patientId && profile.user_id !== doctorId) {
       throw new HttpError(403, "You don't have access to that appointment.");
     }
     return appointment;
   }
 
-  async function assertDoctorBookable(doctor) {
+  async function assertDoctorBookable(doctor, viewerIsDemo = false) {
     if (!doctor || doctor.status !== 'approved') {
+      throw new HttpError(404, 'That doctor is not available for booking.');
+    }
+    if (isDemoRow(doctor) !== Boolean(viewerIsDemo)) {
       throw new HttpError(404, 'That doctor is not available for booking.');
     }
     if (!doctor.consultation_fee_ngn || doctor.consultation_fee_ngn <= 0) {
@@ -392,7 +428,7 @@ export function registerPlatformRoutes(
     }
     if (doctor.hospital_id) {
       const hospital = await repository.getHospitalById(doctor.hospital_id);
-      if (!hospital || !hospital.verified) {
+      if (!hospital || !hospital.verified || isDemoRow(hospital) !== Boolean(viewerIsDemo)) {
         throw new HttpError(404, 'That doctor is not available for booking yet.');
       }
     }
@@ -418,13 +454,15 @@ export function registerPlatformRoutes(
     requireAuth,
     asyncHandler(async (req, res) => {
       const { version } = validateConsent(req.body);
+      const isDemo = Boolean(req.profile.is_demo);
       const row = typeof repository.recordConsent === 'function'
         ? await repository.recordConsent(req.profile.user_id, {
             user_id: req.profile.user_id,
             version,
             accepted_at: nowIso(),
+            is_demo: isDemo,
           })
-        : { user_id: req.profile.user_id, version, accepted_at: nowIso() };
+        : { user_id: req.profile.user_id, version, accepted_at: nowIso(), is_demo: isDemo };
       res.status(201).json({ consent: row });
     }),
   );
@@ -432,13 +470,16 @@ export function registerPlatformRoutes(
   // ------------------------------------------------------- Public doctors
   app.get(
     '/api/doctors',
+    maybeAuth,
     asyncHandler(async (req, res) => {
       const q = String(req.query?.q || '').trim().toLowerCase();
       const specialty = String(req.query?.specialty || '').trim().toLowerCase();
+      const demoMode = Boolean(req.profile?.is_demo) || wantsDemoQuery(req);
       const rows = await repository.listDoctors({ status: 'approved' });
       const hospitals = new Map();
       const result = [];
       for (const row of rows) {
+        if (isDemoRow(row) !== demoMode) continue;
         if (!row.consultation_fee_ngn || row.consultation_fee_ngn <= 0) continue;
         let hospital = null;
         if (row.hospital_id) {
@@ -446,7 +487,7 @@ export function registerPlatformRoutes(
             hospitals.set(row.hospital_id, await repository.getHospitalById(row.hospital_id));
           }
           hospital = hospitals.get(row.hospital_id);
-          if (!hospital || !hospital.verified) continue;
+          if (!hospital || !hospital.verified || isDemoRow(hospital) !== demoMode) continue;
         }
         if (q && !`${row.full_name || ''} ${row.specialty || ''} ${row.bio || ''}`.toLowerCase().includes(q)) {
           continue;
@@ -461,10 +502,15 @@ export function registerPlatformRoutes(
 
   app.get(
     '/api/doctors/:id/availability',
+    maybeAuth,
     asyncHandler(async (req, res) => {
       const doctorId = validateId(req.params.id, 'doctor id');
+      const demoMode = Boolean(req.profile?.is_demo) || wantsDemoQuery(req);
       const doctor = await repository.getDoctorProfile(doctorId);
-      await assertDoctorBookable(doctor);
+      if (!doctor || isDemoRow(doctor) !== demoMode) {
+        throw new HttpError(404, 'That doctor is not available for booking.');
+      }
+      await assertDoctorBookable(doctor, demoMode);
       const slots = await repository.listAvailabilityForDoctor(doctorId);
       const appointments =
         typeof repository.listAppointmentsForDoctor === 'function'
@@ -472,12 +518,13 @@ export function registerPlatformRoutes(
           : [];
       const activeSlotIds = new Set(
         appointments
-          .filter((a) => ['pending_payment', 'confirmed'].includes(a.status))
+          .filter((a) => isDemoRow(a) === demoMode && ['pending_payment', 'confirmed'].includes(a.status))
           .map((a) => String(a.availability_id ?? a.availabilityId)),
       );
       const now = Date.now();
       res.json(
         slots
+          .filter((slot) => isDemoRow(slot) === demoMode)
           .filter((slot) => new Date(slot.starts_at ?? slot.startsAt).getTime() > now)
           .filter((slot) => !activeSlotIds.has(String(slot.id)))
           .map((slot) => serializeAvailability(slot)),
@@ -498,7 +545,12 @@ export function registerPlatformRoutes(
     asyncHandler(async (req, res) => {
       const token = validateId(req.params.token, 'invite token');
       const invite = await repository.getInvitationByToken(token);
-      if (!invite || invite.status !== 'pending' || new Date(invite.expires_at).getTime() < Date.now()) {
+      if (
+        !invite ||
+        invite.status !== 'pending' ||
+        new Date(invite.expires_at).getTime() < Date.now() ||
+        isDemoRow(invite)
+      ) {
         throw new HttpError(404, 'That invitation is invalid or has expired.');
       }
       const hospital = await repository.getHospitalById(invite.hospital_id);
@@ -518,6 +570,9 @@ export function registerPlatformRoutes(
       if (req.profile.role !== 'hospital') {
         throw new HttpError(403, 'Only a hospital account can onboard a hospital.');
       }
+      if (req.profile.is_demo) {
+        throw new HttpError(403, 'Demo accounts cannot onboard real hospitals.');
+      }
       if (req.profile.hospital_id) {
         throw new HttpError(409, 'This account is already linked to a hospital.');
       }
@@ -529,6 +584,7 @@ export function registerPlatformRoutes(
         oxygen: false,
         blood: false,
         verified: false,
+        is_demo: false,
       });
       await repository.updateProfile(req.profile.user_id, { hospital_id: created.id });
       res.status(201).json({ hospital: serializeHospitalEssentials(created) });
@@ -550,15 +606,19 @@ export function registerPlatformRoutes(
       }
       const hospital = await repository.getHospitalById(hospitalId);
       if (!hospital) throw new HttpError(404, 'Hospital not found.');
-      const doctors = typeof repository.listDoctors === 'function'
+      const demo = isDemoRow(hospital);
+      if (demo !== Boolean(req.profile.is_demo)) {
+        throw new HttpError(403, 'This account cannot access that hospital.');
+      }
+      const doctors = (typeof repository.listDoctors === 'function'
         ? await repository.listDoctors({ hospitalId })
-        : [];
-      const invites = typeof repository.listInvitationsForHospital === 'function'
+        : []).filter((row) => isDemoRow(row) === demo);
+      const invites = (typeof repository.listInvitationsForHospital === 'function'
         ? await repository.listInvitationsForHospital(hospitalId)
-        : [];
-      const appointments = typeof repository.listAppointmentsForHospital === 'function'
+        : []).filter((row) => isDemoRow(row) === demo);
+      const appointments = (typeof repository.listAppointmentsForHospital === 'function'
         ? await repository.listAppointmentsForHospital(hospitalId)
-        : [];
+        : []).filter((row) => isDemoRow(row) === demo);
       const earnings = {};
       for (const appt of appointments) {
         if (appt.payment_status !== 'paid') continue;
@@ -602,6 +662,9 @@ export function registerPlatformRoutes(
       const hospitalId = hospitalIdFor(req);
       const hospital = await repository.getHospitalById(hospitalId);
       if (!hospital) throw new HttpError(404, 'Hospital not found.');
+      if (req.profile.is_demo || isDemoRow(hospital)) {
+        throw new HttpError(403, 'Demo hospitals cannot invite real doctors.');
+      }
       const { email, fullName } = validateInvite(req.body);
       const existing = typeof repository.getPendingInvitation === 'function'
         ? await repository.getPendingInvitation(hospitalId, email)
@@ -618,6 +681,7 @@ export function registerPlatformRoutes(
         invited_by: req.profile.user_id,
         expires_at: expiresAt,
         created_at: nowIso(),
+        is_demo: false,
       });
       res.status(201).json({
         invite: {
@@ -641,7 +705,11 @@ export function registerPlatformRoutes(
       const hospitalId = hospitalIdFor(req);
       const id = validateId(req.params.id, 'invite id');
       const invite = await repository.getInvitationById(id);
-      if (!invite || String(invite.hospital_id) !== String(hospitalId)) {
+      if (
+        !invite ||
+        String(invite.hospital_id) !== String(hospitalId) ||
+        isDemoRow(invite) !== Boolean(req.profile.is_demo)
+      ) {
         throw new HttpError(404, 'Invitation not found.');
       }
       await repository.updateInvitation(id, { status: 'revoked' });
@@ -656,7 +724,11 @@ export function registerPlatformRoutes(
       const hospitalId = hospitalIdFor(req);
       const doctorId = validateId(req.params.doctorId, 'doctor id');
       const doctor = await repository.getDoctorProfile(doctorId);
-      if (!doctor || String(doctor.hospital_id) !== String(hospitalId)) {
+      if (
+        !doctor ||
+        String(doctor.hospital_id) !== String(hospitalId) ||
+        isDemoRow(doctor) !== Boolean(req.profile.is_demo)
+      ) {
         throw new HttpError(404, 'Doctor not found at this hospital.');
       }
       await repository.updateDoctorProfile(doctorId, { hospital_id: null });
@@ -667,6 +739,8 @@ export function registerPlatformRoutes(
         'account',
         'Hospital affiliation updated',
         'Your hospital has removed your affiliation from their team.',
+        null,
+        isDemoRow(doctor),
       );
       res.status(204).end();
     }),
@@ -685,11 +759,16 @@ export function registerPlatformRoutes(
       if (invite.email.toLowerCase() !== accountEmail) {
         throw new HttpError(403, 'This invitation was sent to a different email address.');
       }
+      const inviteHospital = await repository.getHospitalById(invite.hospital_id);
+      if (!inviteHospital || isDemoRow(inviteHospital) !== Boolean(req.profile.is_demo)) {
+        throw new HttpError(404, 'That invitation is invalid or has expired.');
+      }
       await repository.upsertDoctorProfile(req.profile.user_id, {
         hospital_id: invite.hospital_id,
         email: accountEmail,
         full_name: req.profile.full_name || invite.full_name || '',
         phone: req.profile.phone || '',
+        is_demo: Boolean(req.profile.is_demo),
       });
       await repository.updateProfile(req.profile.user_id, { hospital_id: invite.hospital_id });
       await repository.updateInvitation(invite.id, {
@@ -723,6 +802,7 @@ export function registerPlatformRoutes(
         full_name: patch.full_name ?? profile?.full_name ?? '',
         phone: patch.phone ?? profile?.phone ?? '',
         hospital_id: req.profile.hospital_id ?? null,
+        is_demo: Boolean(req.profile.is_demo),
         ...(patch.specialty !== undefined ? { specialty: patch.specialty } : {}),
         ...(patch.bio !== undefined ? { bio: patch.bio } : {}),
         ...(patch.consultation_fee_ngn !== undefined
@@ -758,12 +838,14 @@ export function registerPlatformRoutes(
         size_bytes: sizeBytes,
         sha256,
         uploaded_at: nowIso(),
+        is_demo: Boolean(req.profile.is_demo),
       });
       const doctor = await repository.upsertDoctorProfile(req.profile.user_id, {
         email: profile?.email || req.user?.email || '',
         full_name: profile?.full_name || '',
         phone: profile?.phone || '',
         hospital_id: req.profile.hospital_id ?? null,
+        is_demo: Boolean(req.profile.is_demo),
         credential_id: credentialId,
         status: 'pending',
         rejection_reason: '',
@@ -797,8 +879,13 @@ export function registerPlatformRoutes(
     '/api/doctor/availability',
     requireDoctor,
     asyncHandler(async (req, res) => {
-      const slots = await repository.listAvailabilityForDoctor(req.profile.user_id);
-      const appointments = await repository.listAppointmentsForDoctor(req.profile.user_id);
+      const demo = Boolean(req.profile.is_demo);
+      const slots = (await repository.listAvailabilityForDoctor(req.profile.user_id)).filter(
+        (slot) => isDemoRow(slot) === demo,
+      );
+      const appointments = (await repository.listAppointmentsForDoctor(req.profile.user_id)).filter(
+        (a) => isDemoRow(a) === demo,
+      );
       const active = new Set(
         appointments
           .filter((a) => ['pending_payment', 'confirmed'].includes(a.status))
@@ -819,12 +906,14 @@ export function registerPlatformRoutes(
         full_name: profile?.full_name || '',
         phone: profile?.phone || '',
         hospital_id: req.profile.hospital_id ?? null,
+        is_demo: Boolean(req.profile.is_demo),
       });
       const row = await repository.createAvailability({
         doctor_id: req.profile.user_id,
         starts_at: startsAt,
         ends_at: endsAt,
         created_at: nowIso(),
+        is_demo: Boolean(req.profile.is_demo),
       });
       res.status(201).json({ slot: serializeAvailability(row) });
     }),
@@ -836,7 +925,11 @@ export function registerPlatformRoutes(
     asyncHandler(async (req, res) => {
       const id = validateId(req.params.id, 'availability id');
       const slot = await repository.getAvailabilityById(id);
-      if (!slot || String(slot.doctor_id) !== String(req.profile.user_id)) {
+      if (
+        !slot ||
+        String(slot.doctor_id) !== String(req.profile.user_id) ||
+        isDemoRow(slot) !== Boolean(req.profile.is_demo)
+      ) {
         throw new HttpError(404, 'Availability slot not found.');
       }
       const appointments = await repository.listAppointmentsForDoctor(req.profile.user_id);
@@ -856,7 +949,9 @@ export function registerPlatformRoutes(
     '/api/doctor/appointments',
     requireDoctor,
     asyncHandler(async (req, res) => {
-      const rows = await repository.listAppointmentsForDoctor(req.profile.user_id);
+      const rows = (await repository.listAppointmentsForDoctor(req.profile.user_id)).filter(
+        (row) => isDemoRow(row) === Boolean(req.profile.is_demo),
+      );
       res.json(await enrichAppointments(rows));
     }),
   );
@@ -866,7 +961,7 @@ export function registerPlatformRoutes(
     requireDoctor,
     asyncHandler(async (req, res) => {
       const id = validateId(req.params.id, 'appointment id');
-      const appointment = await getOwnedAppointment(id, req.profile.user_id);
+      const appointment = await getOwnedAppointment(id, req.profile);
       if (String(appointment.doctor_id) !== String(req.profile.user_id)) {
         throw new HttpError(403, 'Only the doctor can complete this consultation.');
       }
@@ -882,8 +977,12 @@ export function registerPlatformRoutes(
         [updated.patient_id],
         updated.id,
         'consultation',
-        'Consultation completed',
-        'Your consultation is complete. You can now rate your doctor.',
+        isDemoRow(updated) ? 'Demo consultation completed' : 'Consultation completed',
+        isDemoRow(updated)
+          ? 'Your demo consultation is complete.'
+          : 'Your consultation is complete. You can now rate your doctor.',
+        null,
+        isDemoRow(updated),
       );
       const [serialized] = await enrichAppointments([updated]);
       res.json(serialized);
@@ -895,7 +994,7 @@ export function registerPlatformRoutes(
     requireAuth,
     asyncHandler(async (req, res) => {
       const id = validateId(req.params.id, 'appointment id');
-      await getOwnedAppointment(id, req.profile.user_id);
+      await getOwnedAppointment(id, req.profile);
       const note = await repository.getConsultationNote(id);
       res.json(serializeNote(note, cipher));
     }),
@@ -907,7 +1006,9 @@ export function registerPlatformRoutes(
     asyncHandler(async (req, res) => {
       const id = validateId(req.params.id, 'appointment id');
       const appointment = await repository.getAppointmentById(id);
-      if (!appointment) throw new HttpError(404, 'Appointment not found.');
+      if (!appointment || isDemoRow(appointment) !== Boolean(req.profile.is_demo)) {
+        throw new HttpError(404, 'Appointment not found.');
+      }
       if (String(appointment.doctor_id) !== String(req.profile.user_id)) {
         throw new HttpError(403, 'Only the treating doctor can write consultation notes.');
       }
@@ -917,6 +1018,7 @@ export function registerPlatformRoutes(
         appointment_id: id,
         doctor_id: req.profile.user_id,
         notes_encrypted: crypto.encryptText(notes),
+        is_demo: isDemoRow(appointment),
         updated_at: nowIso(),
       });
       res.json(serializeNote(row, cipher));
@@ -927,7 +1029,9 @@ export function registerPlatformRoutes(
     '/api/doctor/dashboard',
     requireDoctor,
     asyncHandler(async (req, res) => {
-      const rows = await repository.listAppointmentsForDoctor(req.profile.user_id);
+      const rows = (await repository.listAppointmentsForDoctor(req.profile.user_id)).filter(
+        (row) => isDemoRow(row) === Boolean(req.profile.is_demo),
+      );
       const earnings = {};
       const commissions = {};
       const donations = {};
@@ -1005,6 +1109,7 @@ export function registerPlatformRoutes(
         healthPatch.medical_history_encrypted = requireCipher().encryptText(patch.medical_history);
       }
       if (Object.keys(healthPatch).length > 0 && typeof repository.upsertPatientProfile === 'function') {
+        healthPatch.is_demo = Boolean(req.profile.is_demo);
         await repository.upsertPatientProfile(req.profile.user_id, healthPatch);
       }
       const profile = await repository.getProfile(req.profile.user_id);
@@ -1036,7 +1141,9 @@ export function registerPlatformRoutes(
     '/api/patient/appointments',
     requireUser,
     asyncHandler(async (req, res) => {
-      const rows = await repository.listAppointmentsForPatient(req.profile.user_id);
+      const rows = (await repository.listAppointmentsForPatient(req.profile.user_id)).filter(
+        (row) => isDemoRow(row) === Boolean(req.profile.is_demo),
+      );
       res.json(await enrichAppointments(rows));
     }),
   );
@@ -1045,7 +1152,9 @@ export function registerPlatformRoutes(
     '/api/patient/dashboard',
     requireUser,
     asyncHandler(async (req, res) => {
-      const rows = await repository.listAppointmentsForPatient(req.profile.user_id);
+      const rows = (await repository.listAppointmentsForPatient(req.profile.user_id)).filter(
+        (row) => isDemoRow(row) === Boolean(req.profile.is_demo),
+      );
       const paid = {};
       const donations = {};
       for (const appt of rows) {
@@ -1054,9 +1163,9 @@ export function registerPlatformRoutes(
         paid[currency] = (paid[currency] || 0) + (appt.total_minor || 0);
         donations[currency] = (donations[currency] || 0) + (appt.donation_minor || 0);
       }
-      const notifications = typeof repository.listNotificationsForUser === 'function'
+      const notifications = (typeof repository.listNotificationsForUser === 'function'
         ? await repository.listNotificationsForUser(req.profile.user_id)
-        : [];
+        : []).filter((n) => isDemoRow(n) === Boolean(req.profile.is_demo));
       res.json({
         stats: {
           total: rows.length,
@@ -1076,7 +1185,9 @@ export function registerPlatformRoutes(
     requireUser,
     asyncHandler(async (req, res) => {
       const rows = (await repository.listAppointmentsForPatient(req.profile.user_id)).filter(
-        (a) => a.payment_status === 'paid' || a.payment_status === 'refunded',
+        (a) =>
+          isDemoRow(a) === Boolean(req.profile.is_demo) &&
+          (a.payment_status === 'paid' || a.payment_status === 'refunded'),
       );
       const serialized = await enrichAppointments(rows);
       res.json(
@@ -1104,9 +1215,17 @@ export function registerPlatformRoutes(
     requireUser,
     asyncHandler(async (req, res) => {
       const payload = validateAppointmentCreate(req.body);
-      const doctor = await assertDoctorBookable(await repository.getDoctorProfile(payload.doctorId));
+      const viewerIsDemo = Boolean(req.profile.is_demo);
+      const doctor = await assertDoctorBookable(
+        await repository.getDoctorProfile(payload.doctorId),
+        viewerIsDemo,
+      );
       const slot = await repository.getAvailabilityById(payload.availabilityId);
-      if (!slot || String(slot.doctor_id) !== String(doctor.user_id)) {
+      if (
+        !slot ||
+        String(slot.doctor_id) !== String(doctor.user_id) ||
+        isDemoRow(slot) !== viewerIsDemo
+      ) {
         throw new HttpError(404, 'That availability slot was not found.');
       }
       if (new Date(slot.starts_at ?? slot.startsAt).getTime() <= Date.now()) {
@@ -1118,7 +1237,7 @@ export function registerPlatformRoutes(
       if (existing) throw new HttpError(409, 'That slot has just been booked. Choose another time.');
 
       let cause = null;
-      if (payload.includeDonation) {
+      if (payload.includeDonation && !viewerIsDemo) {
         cause = await repository.getCauseById(payload.donationCauseId);
         if (!cause || !cause.active) {
           throw new HttpError(400, 'That donation cause is not available.');
@@ -1136,13 +1255,36 @@ export function registerPlatformRoutes(
         ends_at: endsAt,
         currency: payload.currency,
         is_emergency: payload.isEmergency,
-        donation_cause_id: payload.isEmergency ? null : payload.donationCauseId,
+        is_demo: viewerIsDemo,
+        donation_cause_id: payload.isEmergency || viewerIsDemo ? null : payload.donationCauseId,
         created_at: nowIso(),
         updated_at: nowIso(),
       };
 
       let appointment;
-      if (payload.isEmergency) {
+      if (viewerIsDemo) {
+        // Demo bookings never take payment, never allocate a real video room
+        // and only notify the demo accounts involved.
+        appointment = await repository.createAppointment({
+          ...base,
+          is_emergency: payload.isEmergency,
+          status: 'confirmed',
+          fee_minor: 0,
+          donation_minor: 0,
+          total_minor: 0,
+          doctor_share_minor: 0,
+          platform_share_minor: 0,
+          hospital_share_minor: 0,
+          payment_status: 'not_required',
+          payment_reference: null,
+          video_link: null,
+        });
+        await scheduleConfirmedNotifications(
+          appointment,
+          doctor.full_name,
+          req.profile.full_name,
+        );
+      } else if (payload.isEmergency) {
         appointment = {
           ...base,
           status: 'confirmed',
@@ -1200,6 +1342,7 @@ export function registerPlatformRoutes(
       let rows = [];
       if (role === 'doctor') rows = await repository.listAppointmentsForDoctor(req.profile.user_id);
       else rows = await repository.listAppointmentsForPatient(req.profile.user_id);
+      rows = rows.filter((row) => isDemoRow(row) === Boolean(req.profile.is_demo));
       res.json(await enrichAppointments(rows));
     }),
   );
@@ -1209,7 +1352,7 @@ export function registerPlatformRoutes(
     requireAuth,
     asyncHandler(async (req, res) => {
       const id = validateId(req.params.id, 'appointment id');
-      const appointment = await getOwnedAppointment(id, req.profile.user_id);
+      const appointment = await getOwnedAppointment(id, req.profile);
       const [serialized] = await enrichAppointments([appointment]);
       res.json(serialized);
     }),
@@ -1221,12 +1364,16 @@ export function registerPlatformRoutes(
     asyncHandler(async (req, res) => {
       const id = validateId(req.params.id, 'appointment id');
       const { availabilityId } = validateReschedule(req.body);
-      const appointment = await getOwnedAppointment(id, req.profile.user_id);
+      const appointment = await getOwnedAppointment(id, req.profile);
       if (!['pending_payment', 'confirmed'].includes(appointment.status)) {
         throw new HttpError(400, 'Only upcoming appointments can be rescheduled.');
       }
       const slot = await repository.getAvailabilityById(availabilityId);
-      if (!slot || String(slot.doctor_id) !== String(appointment.doctor_id)) {
+      if (
+        !slot ||
+        String(slot.doctor_id) !== String(appointment.doctor_id) ||
+        isDemoRow(slot) !== isDemoRow(appointment)
+      ) {
         throw new HttpError(404, 'That availability slot was not found.');
       }
       if (new Date(slot.starts_at).getTime() <= Date.now()) {
@@ -1267,7 +1414,7 @@ export function registerPlatformRoutes(
     asyncHandler(async (req, res) => {
       const id = validateId(req.params.id, 'appointment id');
       const { reason } = validateCancel(req.body);
-      const appointment = await getOwnedAppointment(id, req.profile.user_id);
+      const appointment = await getOwnedAppointment(id, req.profile);
       if (appointment.status === 'completed') {
         throw new HttpError(400, 'Completed consultations cannot be cancelled.');
       }
@@ -1277,7 +1424,7 @@ export function registerPlatformRoutes(
       }
       let refund = null;
       const wasPaid = appointment.payment_status === 'paid';
-      if (wasPaid && !appointment.is_emergency) {
+      if (wasPaid && !appointment.is_emergency && !isDemoRow(appointment)) {
         const provider = requirePayments();
         refund = await provider.refund({
           reference: appointment.payment_reference,
@@ -1312,8 +1459,14 @@ export function registerPlatformRoutes(
         [otherParty],
         id,
         'cancellation',
-        'Consultation cancelled',
-        reason ? `Cancelled: ${reason}` : 'A consultation was cancelled.',
+        isDemoRow(appointment) ? 'Demo consultation cancelled' : 'Consultation cancelled',
+        reason
+          ? `Cancelled: ${reason}`
+          : isDemoRow(appointment)
+            ? 'A demo consultation was cancelled.'
+            : 'A consultation was cancelled.',
+        null,
+        isDemoRow(appointment),
       );
       const [serialized] = await enrichAppointments([updated]);
       res.json({ ...serialized, refund });
@@ -1327,7 +1480,9 @@ export function registerPlatformRoutes(
       const id = validateId(req.params.id, 'appointment id');
       const { rating, comment } = validateRating(req.body);
       const appointment = await repository.getAppointmentById(id);
-      if (!appointment) throw new HttpError(404, 'Appointment not found.');
+      if (!appointment || isDemoRow(appointment) !== Boolean(req.profile.is_demo)) {
+        throw new HttpError(404, 'Appointment not found.');
+      }
       if (String(appointment.patient_id) !== String(req.profile.user_id)) {
         throw new HttpError(403, 'Only the patient can rate this consultation.');
       }
@@ -1342,6 +1497,7 @@ export function registerPlatformRoutes(
         patient_id: req.profile.user_id,
         rating,
         comment,
+        is_demo: isDemoRow(appointment),
         created_at: nowIso(),
       });
       res.status(201).json({
@@ -1362,9 +1518,17 @@ export function registerPlatformRoutes(
     asyncHandler(async (req, res) => {
       const { appointmentId } = validatePaymentInitialize(req.body);
       const appointment = await repository.getAppointmentById(appointmentId);
-      if (!appointment) throw new HttpError(404, 'Appointment not found.');
+      if (
+        !appointment ||
+        isDemoRow(appointment) !== Boolean(req.profile.is_demo)
+      ) {
+        throw new HttpError(404, 'Appointment not found.');
+      }
       if (String(appointment.patient_id) !== String(req.profile.user_id)) {
         throw new HttpError(403, 'You can only pay for your own appointment.');
+      }
+      if (isDemoRow(appointment)) {
+        return res.json({ free: true, alreadyPaid: true, demo: true });
       }
       if (appointment.is_emergency || appointment.payment_status === 'not_required') {
         return res.json({ free: true, alreadyPaid: true });
@@ -1505,8 +1669,15 @@ export function registerPlatformRoutes(
       const payment = await repository.getPaymentByReference(reference);
       if (!payment) throw new HttpError(404, 'Payment reference not found.');
       const appointment = await repository.getAppointmentById(payment.appointment_id);
-      if (!appointment || String(appointment.patient_id) !== String(req.profile.user_id)) {
+      if (
+        !appointment ||
+        isDemoRow(appointment) !== Boolean(req.profile.is_demo) ||
+        String(appointment.patient_id) !== String(req.profile.user_id)
+      ) {
         throw new HttpError(403, 'You cannot verify that payment.');
+      }
+      if (isDemoRow(appointment)) {
+        throw new HttpError(400, 'Demo appointments do not require payment.');
       }
       const result = await verifyAndFinalizePayment(reference, payment);
       const [serialized] = await enrichAppointments([result.appointment]);
@@ -1562,7 +1733,7 @@ export function registerPlatformRoutes(
     asyncHandler(async (req, res) => {
       const payload = validateReport(req.body);
       if (payload.appointmentId) {
-        await getOwnedAppointment(payload.appointmentId, req.profile.user_id);
+        await getOwnedAppointment(payload.appointmentId, req.profile);
       }
       const row = await repository.createReport({
         reporter_id: req.profile.user_id,
@@ -1570,6 +1741,7 @@ export function registerPlatformRoutes(
         category: payload.category,
         description: payload.description,
         status: 'open',
+        is_demo: Boolean(req.profile.is_demo),
         created_at: nowIso(),
         updated_at: nowIso(),
       });
@@ -1581,7 +1753,9 @@ export function registerPlatformRoutes(
     '/api/reports/mine',
     requireAuth,
     asyncHandler(async (req, res) => {
-      const rows = await repository.listReportsForUser(req.profile.user_id);
+      const rows = (await repository.listReportsForUser(req.profile.user_id)).filter(
+        (row) => isDemoRow(row) === Boolean(req.profile.is_demo),
+      );
       res.json(rows.map((row) => serializeReport(row)));
     }),
   );
@@ -1591,19 +1765,24 @@ export function registerPlatformRoutes(
     '/api/admin/dashboard',
     requireAdmin,
     asyncHandler(async (req, res) => {
-      const [hospitals, doctors, appointments, reports, causes] = await Promise.all([
+      const [allHospitals, allDoctors, allAppointments, allReports, causes] = await Promise.all([
         repository.listAllHospitals(),
         repository.listDoctors({}),
         typeof repository.listAllAppointments === 'function'
-          ? repository.listAllAppointments()
+          ? await repository.listAllAppointments()
           : [],
         typeof repository.listAllReports === 'function'
-          ? repository.listAllReports()
+          ? await repository.listAllReports()
           : [],
         typeof repository.listAllCauses === 'function'
-          ? repository.listAllCauses()
+          ? await repository.listAllCauses()
           : [],
       ]);
+      // The admin area is for real platform data; seeded demo rows stay isolated.
+      const hospitals = allHospitals.filter((row) => !isDemoRow(row));
+      const doctors = allDoctors.filter((row) => !isDemoRow(row));
+      const appointments = allAppointments.filter((row) => !isDemoRow(row));
+      const reports = allReports.filter((row) => !isDemoRow(row));
       const totals = {};
       const commissions = {};
       const donations = {};
@@ -1641,7 +1820,9 @@ export function registerPlatformRoutes(
       if (status && !['pending', 'approved', 'rejected'].includes(status)) {
         throw new HttpError(400, 'Invalid doctor status filter.');
       }
-      const rows = await repository.listDoctors(status ? { status } : {});
+      const rows = (await repository.listDoctors(status ? { status } : {})).filter(
+        (row) => !isDemoRow(row),
+      );
       const hospitalCache = new Map();
       const out = [];
       for (const row of rows) {
@@ -1667,6 +1848,7 @@ export function registerPlatformRoutes(
     asyncHandler(async (req, res) => {
       const doctorId = validateId(req.params.id, 'doctor id');
       const doctor = await repository.getDoctorProfile(doctorId);
+      if (isDemoRow(doctor)) throw new HttpError(404, 'Doctor not found.');
       if (!doctor?.credential_id) throw new HttpError(404, 'No credential uploaded for this doctor.');
       const credential = await repository.getCredentialById(doctor.credential_id);
       if (!credential) throw new HttpError(404, 'Credential not found.');
@@ -1690,7 +1872,7 @@ export function registerPlatformRoutes(
       const doctorId = validateId(req.params.id, 'doctor id');
       const { status, reason } = validateDoctorStatus(req.body);
       const doctor = await repository.getDoctorProfile(doctorId);
-      if (!doctor) throw new HttpError(404, 'Doctor not found.');
+      if (!doctor || isDemoRow(doctor)) throw new HttpError(404, 'Doctor not found.');
       if (status === 'approved' && !doctor.credential_id) {
         throw new HttpError(400, 'A credential PDF must be uploaded before approval.');
       }
@@ -1784,7 +1966,7 @@ export function registerPlatformRoutes(
     '/api/admin/reports',
     requireAdmin,
     asyncHandler(async (req, res) => {
-      const rows = await repository.listAllReports();
+      const rows = (await repository.listAllReports()).filter((row) => !isDemoRow(row));
       const out = [];
       for (const row of rows) {
         const reporter = await repository.getProfile(row.reporter_id);
@@ -1807,7 +1989,7 @@ export function registerPlatformRoutes(
       const id = validateId(req.params.id, 'report id');
       const { status, resolutionNote } = validateReportUpdate(req.body);
       const existing = await repository.getReportById(id);
-      if (!existing) throw new HttpError(404, 'Report not found.');
+      if (!existing || isDemoRow(existing)) throw new HttpError(404, 'Report not found.');
       const row = await repository.updateReport(id, {
         status,
         resolution_note: resolutionNote,

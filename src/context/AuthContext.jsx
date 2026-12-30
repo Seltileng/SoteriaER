@@ -30,6 +30,7 @@ function mapSupabaseSession(session, profile) {
         session.user?.user_metadata?.name ||
         '',
       phone: profile?.phone || session.user?.user_metadata?.phone || null,
+      isDemo: Boolean(session?.profile?.is_demo || session?.user?.isDemo),
     },
   };
 }
@@ -309,6 +310,7 @@ export function AuthProvider({ children }) {
       profile: session?.profile ?? null,
       token: session?.access_token ?? null,
       role: session?.user?.role ?? null,
+      isDemo: Boolean(session?.profile?.is_demo || session?.user?.isDemo),
       isAuthenticated: Boolean(session),
       isRecovery,
       initializing,

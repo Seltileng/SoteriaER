@@ -65,17 +65,17 @@ function validatePhone(value) {
   return phone;
 }
 
-// Nigeria bounding box, matching the frontend admin form.
+// Worldwide coordinates, matching the frontend hospital forms.
 function validateLat(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 4 || value > 14) {
-    fail('lat must be a number between 4 and 14 (inside Nigeria).');
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < -90 || value > 90) {
+    fail('lat must be a number between -90 and 90.');
   }
   return value;
 }
 
 function validateLng(value) {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 2 || value > 15) {
-    fail('lng must be a number between 2 and 15 (inside Nigeria).');
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < -180 || value > 180) {
+    fail('lng must be a number between -180 and 180.');
   }
   return value;
 }

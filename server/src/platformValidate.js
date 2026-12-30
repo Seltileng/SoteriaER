@@ -83,11 +83,11 @@ export function validateHospitalOnboard(body) {
   }
   const name = str(body.name, 'name', { min: 2, max: 120 });
   const phone = str(body.phone, 'phone', { min: 7, max: 30 });
-  if (!Number.isFinite(body.lat) || body.lat < 4 || body.lat > 14) {
-    fail('lat must be inside Nigeria (4 to 14).');
+  if (!Number.isFinite(body.lat) || body.lat < -90 || body.lat > 90) {
+    fail('lat must be between -90 and 90.');
   }
-  if (!Number.isFinite(body.lng) || body.lng < 2 || body.lng > 15) {
-    fail('lng must be inside Nigeria (2 to 15).');
+  if (!Number.isFinite(body.lng) || body.lng < -180 || body.lng > 180) {
+    fail('lng must be between -180 and 180.');
   }
   return { name, phone, lat: body.lat, lng: body.lng };
 }

@@ -68,6 +68,7 @@ function readFileAsBase64(file) {
 
 export default function DoctorDashboard() {
   const { token, user } = useAuth();
+  const isDemo = Boolean(user?.isDemo);
   const [tab, setTab] = useState('profile');
   const [profile, setProfile] = useState(null);
   const [dashboard, setDashboard] = useState(null);
@@ -340,6 +341,17 @@ export default function DoctorDashboard() {
             </button>
           </div>
         </div>
+
+        {isDemo ? (
+          <div className="demo-banner" role="status">
+            <AlertTriangle size={18} aria-hidden="true" />
+            <p>
+              <strong>Demo doctor account:</strong> this profile, availability and
+              consultations are sample data. It is not a real clinician and no real
+              patient can book it.
+            </p>
+          </div>
+        ) : null}
 
         {notice ? (
           <p className="form-success" role="status">

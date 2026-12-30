@@ -41,13 +41,17 @@ import {
 } from '../components/LoadingStates';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
-import {
-  EMERGENCY_HREF,
-  EMERGENCY_NUMBER,
-  REFRESH_INTERVAL_MS,
-} from '../lib/config';
+import { REFRESH_INTERVAL_MS } from '../lib/config';
 import { fetchHospitals } from '../lib/api';
-import { searchPlaces } from '../lib/geocode';
+import { reverseGeocode, searchPlaces } from '../lib/geocode';
+import {
+  emergencyInfoForCountry,
+  emergencyTelHref,
+  FALLBACK_EMERGENCY_NUMBER,
+  getStoredCountryCode,
+  primaryEmergencyNumber,
+  setStoredCountryCode,
+} from '../lib/emergency';
 import { haversineKm } from '../lib/geo';
 import { rankHospitals, summarizeHospitals } from '../lib/hospitals';
 import { formatRelativeTime } from '../lib/format';
@@ -58,34 +62,36 @@ const CACHE_KEY = 'soteriaer_hospital_cache_v1';
 const ALERTED_KEY = 'soteriaer_alerted_hospitals_v1';
 const MAX_CACHE_AGE_MS = 24 * 60 * 60 * 1000;
 
-function cacheKeyFor(query) {
-  return `live:${query.lat.toFixed(5)}:${query.lng.toFixed(5)}`;
+function cacheKeyFor(query, demo) {
+  return `${demo ? 'demo' : 'real'}:${query.lat.toFixed(5)}:${query.lng.toFixed(5)}`;
 }
 
-function readCache(query) {
+function readCache(query, demo) {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
     const store = JSON.parse(raw);
-    const entry = store?.[cacheKeyFor(query)];
+    const entry = store?.[cacheKeyFor(query, demo)];
     if (!entry || !Array.isArray(entry.hospitals)) return null;
     const savedMs = new Date(entry.savedAt).getTime();
     if (!Number.isFinite(savedMs) || Date.now() - savedMs > MAX_CACHE_AGE_MS) return null;
+    if (entry.hospitals.some((hospital) => Boolean(hospital.isDemo) !== Boolean(demo))) return null;
     return entry;
   } catch {
     return null;
   }
 }
 
-function writeCache(query, hospitals) {
+function writeCache(query, hospitals, demo) {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     let store = raw ? JSON.parse(raw) : {};
     if (!store || typeof store !== 'object' || Array.isArray(store)) store = {};
-    store[cacheKeyFor(query)] = {
+    store[cacheKeyFor(query, demo)] = {
       hospitals,
       savedAt: new Date().toISOString(),
       label: query.label,
+      isDemo: Boolean(demo),
     };
 
     const keys = Object.keys(store);
@@ -163,6 +169,113 @@ function SafetyCard({ number, Icon, title, children }) {
   );
 }
 
+function EmergencyPanel({ info, resolving }) {
+  const numbers = info?.numbers || [];
+  return (
+    <section
+      className="panel emergency-panel"
+      id="emergency-panel"
+      aria-labelledby="emergency-title"
+    >
+      <div className="panel__head">
+        <div>
+          <p className="eyebrow">Emergency numbers</p>
+          <h2 id="emergency-title">
+            {info ? info.name : 'Local emergency number'}
+          </h2>
+          <p>
+            {info
+              ? `Country-specific emergency contacts${info.capital ? ` · ${info.capital}` : ''}.`
+              : 'Pick a location to see the emergency numbers for that country.'}
+          </p>
+        </div>
+      </div>
+
+      {resolving ? (
+        <p className="field-hint" role="status">
+          <LoaderCircle className="spin" size={14} aria-hidden="true" />
+          Finding your country…
+        </p>
+      ) : null}
+
+      {!info ? (
+        <div className="callout callout--warning">
+          <Info size={18} aria-hidden="true" />
+          <p>
+            We do not know your country yet. <strong>{FALLBACK_EMERGENCY_NUMBER}</strong>{' '}
+            works in many countries, but local numbers can differ — search for your
+            city to load the right ones.
+          </p>
+        </div>
+      ) : numbers.length > 0 ? (
+        <>
+          <div className="emergency-numbers">
+            {numbers.map((number) => (
+              <a
+                key={number}
+                className="btn btn--emergency"
+                href={emergencyTelHref(number)}
+              >
+                <PhoneCall size={17} aria-hidden="true" />
+                Call {number}
+              </a>
+            ))}
+          </div>
+          {info.services ? (
+            <dl className="emergency-services">
+              {[
+                ['Police', info.services.police],
+                ['Ambulance', info.services.ambulance],
+                ['Fire', info.services.fire],
+              ]
+                .filter(([, value]) => value)
+                .map(([label, value]) => (
+                  <div key={label}>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+            </dl>
+          ) : null}
+          {!info.verified ? (
+            <div className="callout callout--warning" role="note">
+              <AlertTriangle size={18} aria-hidden="true" />
+              <p>
+                <strong>Not independently verified.</strong> These candidate numbers
+                were found in public listings but could not be confirmed against an
+                official source. Confirm locally before relying on them.
+              </p>
+            </div>
+          ) : null}
+          {info.note ? <p className="field-hint emergency-note">{info.note}</p> : null}
+          {info.source ? (
+            <p className="field-hint">
+              Source:{' '}
+              <a href={info.source} target="_blank" rel="noopener noreferrer">
+                {info.verified ? 'verified reference' : 'public listing'}
+              </a>
+            </p>
+          ) : null}
+        </>
+      ) : (
+        <div className="callout callout--warning" role="alert">
+          <AlertTriangle size={18} aria-hidden="true" />
+          <p>
+            <strong>No emergency number could be verified for {info.name}.</strong>{' '}
+            We have not guessed a number. Contact local emergency services or someone
+            nearby who knows the local number.
+          </p>
+        </div>
+      )}
+
+      <p className="field-hint">
+        <ShieldCheck size={14} aria-hidden="true" /> Numbers are shown for the
+        selected country and may not cover every island or territory.
+      </p>
+    </section>
+  );
+}
+
 export default function Home() {
   const online = useOnlineStatus();
   const isDesktop = useMediaQuery('(min-width: 1024px)');
@@ -174,6 +287,11 @@ export default function Home() {
   const [placeError, setPlaceError] = useState('');
   const [locating, setLocating] = useState(false);
   const [geoError, setGeoError] = useState('');
+  const [countryCode, setCountryCode] = useState(getStoredCountryCode);
+  const [reverseResolving, setReverseResolving] = useState(false);
+  const [accountDemo, setAccountDemo] = useState(false);
+  const [authToken, setAuthToken] = useState(null);
+  const [testMode, setTestMode] = useState(false);
 
   const [status, setStatus] = useState('idle');
   const [hospitals, setHospitals] = useState([]);
@@ -195,6 +313,18 @@ export default function Home() {
   const requestSeqRef = useRef(0);
   const abortRef = useRef(null);
   const topRef = useRef(null);
+  const suppressPlaceSearchRef = useRef('');
+  const reverseSeqRef = useRef(0);
+
+  const demoMode = accountDemo || testMode;
+  const emergencyInfo = emergencyInfoForCountry(countryCode);
+  const primaryEmergency =
+    emergencyInfo && emergencyInfo.numbers.length > 0
+      ? primaryEmergencyNumber(emergencyInfo)
+      : !emergencyInfo
+        ? FALLBACK_EMERGENCY_NUMBER
+        : null;
+  const primaryEmergencyHref = primaryEmergency ? emergencyTelHref(primaryEmergency) : '';
 
   const ranked = useMemo(() => rankHospitals(hospitals), [hospitals]);
   const summary = useMemo(() => summarizeHospitals(ranked), [ranked]);
@@ -232,6 +362,8 @@ export default function Home() {
         lat: activeQuery.lat,
         lng: activeQuery.lng,
         signal: controller.signal,
+        demo: demoMode,
+        token: authToken,
       });
       if (seq !== requestSeqRef.current) return;
 
@@ -269,7 +401,7 @@ export default function Home() {
       }
 
       topRef.current = topSnapshot(rankedNow[0]);
-      writeCache(activeQuery, withDistances);
+      writeCache(activeQuery, withDistances, demoMode);
       setHospitals(withDistances);
       setStatus('success');
       setLoadError(null);
@@ -287,7 +419,7 @@ export default function Home() {
         "Can't reach the hospital service. Check your connection and try again.";
 
       if (mode === 'initial') {
-        const cached = readCache(activeQuery);
+        const cached = readCache(activeQuery, demoMode);
         if (cached) {
           const cachedList = cachedHospitalsFor(cached);
           topRef.current = topSnapshot(rankHospitals(cachedList)[0]);
@@ -314,7 +446,88 @@ export default function Home() {
         }));
       }
     }
+  }, [demoMode, authToken]);
+
+  // Detect whether a signed-in account is a demo account. Supabase is
+  // imported lazily so the public search stays light.
+  useEffect(() => {
+    let active = true;
+    let subscription = null;
+    (async () => {
+      try {
+        const mod = await import('../lib/supabase');
+        if (!mod.supabase) return;
+        const applySession = async (session) => {
+          if (!active) return;
+          if (!session?.access_token) {
+            setAccountDemo(false);
+            setAuthToken(null);
+            return;
+          }
+          const { data } = await mod.supabase
+            .from('profiles')
+            .select('is_demo')
+            .eq('user_id', session.user.id)
+            .maybeSingle();
+          if (!active) return;
+          const isDemo = Boolean(data?.is_demo);
+          setAccountDemo(isDemo);
+          setAuthToken(isDemo ? session.access_token : null);
+        };
+        const { data } = await mod.supabase.auth.getSession();
+        await applySession(data.session);
+        const listener = mod.supabase.auth.onAuthStateChange((_event, session) => {
+          applySession(session);
+        });
+        subscription = listener?.data?.subscription || null;
+      } catch {
+        // Public search still works without a session.
+      }
+    })();
+    return () => {
+      active = false;
+      subscription?.unsubscribe?.();
+    };
   }, []);
+
+  // Debounced type-ahead search (with caching in lib/geocode).
+  useEffect(() => {
+    const cleanQuery = placeQuery.trim();
+    if (!cleanQuery || cleanQuery.length < 2 || !online) {
+      setPlaceResults([]);
+      setPlaceSearching(false);
+      return undefined;
+    }
+    if (suppressPlaceSearchRef.current === cleanQuery) {
+      suppressPlaceSearchRef.current = '';
+      return undefined;
+    }
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      setPlaceSearching(true);
+      try {
+        const results = await searchPlaces(cleanQuery, { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        setPlaceResults(results);
+        setPlaceError(
+          results.length === 0
+            ? `No matching place found for "${cleanQuery}". Try a nearby town or a broader search.`
+            : '',
+        );
+      } catch (error) {
+        if (error?.name === 'AbortError') return;
+        setPlaceError(
+          error?.message || 'Could not search places. Check your connection and try again.',
+        );
+      } finally {
+        if (!controller.signal.aborted) setPlaceSearching(false);
+      }
+    }, 350);
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [placeQuery, online]);
 
   // Initial load whenever the chosen location changes.
   useEffect(() => {
@@ -389,12 +602,34 @@ export default function Home() {
         setLocating(false);
         setPlaceError('');
         setPlaceResults([]);
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        setCountryCode(null);
+        setStoredCountryCode(null);
         setQuery({
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
+          lat,
+          lng,
           label: 'Current location',
           source: 'geo',
         });
+        const seq = reverseSeqRef.current + 1;
+        reverseSeqRef.current = seq;
+        setReverseResolving(true);
+        reverseGeocode(lat, lng)
+          .then((place) => {
+            if (reverseSeqRef.current !== seq) return;
+            setCountryCode(place?.countryCode || null);
+            setStoredCountryCode(place?.countryCode || null);
+          })
+          .catch(() => {
+            if (reverseSeqRef.current === seq) {
+              setCountryCode(null);
+              setStoredCountryCode(null);
+            }
+          })
+          .finally(() => {
+            if (reverseSeqRef.current === seq) setReverseResolving(false);
+          });
       },
       (error) => {
         setLocating(false);
@@ -415,12 +650,12 @@ export default function Home() {
   const handlePlaceSearch = async (event) => {
     event.preventDefault();
     const cleanQuery = placeQuery.trim();
-    if (!cleanQuery) {
-      setPlaceError('Enter a city or address in Nigeria.');
+    if (cleanQuery.length < 2) {
+      setPlaceError('Enter a city, town, state or address.');
       return;
     }
     if (!online) {
-      setPlaceError('City and address search needs a connection. Try again when you are online.');
+      setPlaceError('Location search needs a connection. Try again when you are online.');
       return;
     }
     setPlaceSearching(true);
@@ -431,13 +666,11 @@ export default function Home() {
       const results = await searchPlaces(cleanQuery);
       setPlaceResults(results);
       if (results.length === 0) {
-        setPlaceError(
-          `No matching city or address found for "${cleanQuery}". Try a nearby town, or call ${EMERGENCY_NUMBER}.`,
-        );
+        setPlaceError(`No matching place found for "${cleanQuery}". Try a nearby town or broader search.`);
       }
     } catch (error) {
       setPlaceError(
-        error?.message || `Could not search cities and addresses. Try again, or call ${EMERGENCY_NUMBER}.`,
+        error?.message || 'Could not search places. Try again, or call your local emergency number.',
       );
     } finally {
       setPlaceSearching(false);
@@ -445,9 +678,14 @@ export default function Home() {
   };
 
   const handleSelectPlace = (place) => {
+    suppressPlaceSearchRef.current = place.label;
+    reverseSeqRef.current += 1;
+    setReverseResolving(false);
     setPlaceResults([]);
     setPlaceError('');
     setPlaceQuery(place.label);
+    setCountryCode(place.countryCode || null);
+    setStoredCountryCode(place.countryCode || null);
     setQuery({
       lat: place.lat,
       lng: place.lng,
@@ -527,8 +765,8 @@ export default function Home() {
           <div className="hero__copy">
             <h1>Know where to go before you move.</h1>
             <p className="hero__lead">
-              See which nearby hospitals in Nigeria are accepting road-crash
-              patients now — beds, oxygen and blood included.
+              See which nearby hospitals are accepting road-crash patients now —
+              beds, oxygen and blood included, anywhere in the world.
             </p>
             <div className="hero__actions">
               <button
@@ -544,10 +782,17 @@ export default function Home() {
                 )}
                 {locating ? 'Finding your location…' : 'Find a hospital now'}
               </button>
-              <a className="btn btn--emergency btn--large" href={EMERGENCY_HREF}>
-                <PhoneCall size={19} aria-hidden="true" />
-                Call {EMERGENCY_NUMBER}
-              </a>
+              {primaryEmergency ? (
+                <a className="btn btn--emergency btn--large" href={primaryEmergencyHref}>
+                  <PhoneCall size={19} aria-hidden="true" />
+                  Call {primaryEmergency}
+                </a>
+              ) : (
+                <a className="btn btn--emergency btn--large" href="#emergency-panel">
+                  <PhoneCall size={19} aria-hidden="true" />
+                  Local emergency numbers
+                </a>
+              )}
             </div>
             <p className="hero__note">No account needed to search.</p>
           </div>
@@ -569,10 +814,10 @@ export default function Home() {
                 <MapPin size={21} />
               </span>
               <div>
-                <h2>Where is the crash?</h2>
+                <h2>Where are you?</h2>
                 <p>
-                  Use your location for the closest options, or search for a city or
-                  address.
+                  Use your location for the closest options, or search for any city,
+                  town, state or address worldwide.
                 </p>
               </div>
             </div>
@@ -592,14 +837,14 @@ export default function Home() {
             </button>
 
             <div className="or-divider" aria-hidden="true">
-              <span>or search for a city or address</span>
+              <span>or search worldwide for a country, city, town or address</span>
             </div>
 
             <form className="locator-search" onSubmit={handlePlaceSearch} noValidate>
               <div className="locator-search__field">
                 <Search size={18} aria-hidden="true" />
                 <label htmlFor="place-search" className="sr-only">
-                  Search for a city or address
+                  Search worldwide for a country, city, town or address
                 </label>
                 <input
                   id="place-search"
@@ -609,18 +854,17 @@ export default function Home() {
                   onChange={(event) => {
                     setPlaceQuery(event.target.value);
                     if (placeError) setPlaceError('');
-                    if (placeResults.length > 0) setPlaceResults([]);
                   }}
-                  placeholder="e.g. Yaba, Lagos or 12 Allen Avenue, Ikeja"
+                  placeholder="e.g. Lagos, London, New York or 12 Allen Avenue"
                   autoComplete="off"
-                  disabled={placeSearching || locating}
+                  disabled={locating}
                   required
                 />
               </div>
               <button
                 type="submit"
                 className="btn btn--outline"
-                disabled={placeSearching || locating || !online}
+                disabled={locating || !online}
               >
                 {placeSearching ? (
                   <LoaderCircle className="spin" size={17} aria-hidden="true" />
@@ -630,6 +874,17 @@ export default function Home() {
                 {placeSearching ? 'Searching…' : 'Search'}
               </button>
             </form>
+            <p className="place-attribution">
+              Search by{' '}
+              <a href="https://photon.komoot.io/" target="_blank" rel="noopener noreferrer">
+                Photon
+              </a>{' '}
+              · ©{' '}
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+                OpenStreetMap
+              </a>{' '}
+              contributors
+            </p>
 
             {placeResults.length > 0 ? (
               <ul className="place-results" aria-label="Search results">
@@ -665,16 +920,42 @@ export default function Home() {
             <div className="locator-card__foot">
               <span>
                 <ShieldCheck size={14} aria-hidden="true" />
-                Only used to sort nearby hospitals
+                Only used to sort nearby hospitals and show local emergency numbers
               </span>
+              <label className="demo-toggle">
+                <input
+                  type="checkbox"
+                  checked={demoMode}
+                  disabled={accountDemo}
+                  onChange={(event) => setTestMode(event.target.checked)}
+                />
+                <span>
+                  Demo test mode {accountDemo ? '(demo account)' : '(sample hospitals only)'}
+                </span>
+              </label>
             </div>
           </div>
 
+          <EmergencyPanel info={emergencyInfo} resolving={reverseResolving} />
+
             {!query ? null : (
               <>
+                {demoMode ? (
+                  <div className="demo-banner" role="status">
+                    <Info size={18} aria-hidden="true" />
+                    <p>
+                      <strong>{accountDemo ? 'Demo account' : 'Demo test mode'}:</strong>{' '}
+                      showing demo hospitals only. These are{' '}
+                      <strong>not real hospitals</strong>; Call and Directions are
+                      disabled and alerts stay inside demo data.
+                    </p>
+                  </div>
+                ) : null}
                 <div className="results-head">
                   <div className="results-head__title">
-                    <p className="eyebrow">Nearby emergency care</p>
+                    <p className="eyebrow">
+                      {demoMode ? 'Demo hospitals — test data' : 'Nearby emergency care'}
+                    </p>
                     <h2 id="results-title">Hospitals near {locationText}</h2>
                     <div className="results-summary">
                       {status === 'success' ? (
@@ -763,7 +1044,10 @@ export default function Home() {
                         ) : (
                           <>
                             No other hospital in this list is accepting emergencies.{' '}
-                            <strong>Call 112 now</strong> or try another location.
+                            <strong>
+                              Call {primaryEmergency || 'your local emergency number'} now
+                            </strong>{' '}
+                            or try another location.
                           </>
                         )}
                       </p>
@@ -777,10 +1061,15 @@ export default function Home() {
                         View next option
                         <ArrowRight size={16} aria-hidden="true" />
                       </button>
-                    ) : (
-                      <a className="btn btn--emergency top-change__action" href={EMERGENCY_HREF}>
+                    ) : primaryEmergency ? (
+                      <a className="btn btn--emergency top-change__action" href={primaryEmergencyHref}>
                         <PhoneCall size={16} aria-hidden="true" />
-                        Call 112
+                        Call {primaryEmergency}
+                      </a>
+                    ) : (
+                      <a className="btn btn--emergency top-change__action" href="#emergency-panel">
+                        <PhoneCall size={16} aria-hidden="true" />
+                        Emergency numbers
                       </a>
                     )}
                     <button
@@ -902,11 +1191,15 @@ export default function Home() {
                     <span className="state-panel__icon" aria-hidden="true">
                       <MapPin size={28} />
                     </span>
-                    <h3>No verified hospitals near {locationText}</h3>
+                    <h3>
+                      {demoMode
+                        ? `No demo hospitals near ${locationText}`
+                        : `No verified hospitals near ${locationText}`}
+                    </h3>
                     <p>
-                      SoteriaER has no verified hospital listings near this location.
-                      Search another city or address, or call {EMERGENCY_NUMBER} now if
-                      this is an emergency.
+                      {demoMode
+                        ? 'Demo mode only lists seeded demo hospitals, which are not real hospitals. Turn off demo mode to search real listings.'
+                        : 'SoteriaER has no verified hospital listings near this location. Search another city or address, or call your local emergency number now if this is an emergency.'}
                     </p>
                     <div className="state-panel__actions">
                       <button
@@ -916,10 +1209,17 @@ export default function Home() {
                       >
                         Search another location
                       </button>
-                      <a className="btn btn--emergency" href={EMERGENCY_HREF}>
-                        <PhoneCall size={17} aria-hidden="true" />
-                        Call {EMERGENCY_NUMBER}
-                      </a>
+                      {primaryEmergency ? (
+                        <a className="btn btn--emergency" href={primaryEmergencyHref}>
+                          <PhoneCall size={17} aria-hidden="true" />
+                          Call {primaryEmergency}
+                        </a>
+                      ) : (
+                        <a className="btn btn--emergency" href="#emergency-panel">
+                          <PhoneCall size={17} aria-hidden="true" />
+                          Emergency numbers
+                        </a>
+                      )}
                     </div>
                   </div>
                 ) : null}
@@ -940,8 +1240,8 @@ export default function Home() {
                             </strong>
                             <p>
                               {summary.unconfirmed > 0
-                                ? 'The options marked Unconfirmed last reported accepting patients. Call before you travel, or call 112.'
-                                : 'Call 112 now. You can still call hospitals below directly.'}
+                                ? `The options marked Unconfirmed last reported accepting patients. Call before you travel, or call ${primaryEmergency || 'your local emergency number'}.`
+                                : `Call ${primaryEmergency || 'your local emergency number'} now. You can still call hospitals below directly.`}
                             </p>
                           </div>
                         </div>
@@ -1098,7 +1398,10 @@ export default function Home() {
             <p>Find a hospital that can take you, before you move.</p>
           </div>
           <nav className="site-footer__links" aria-label="Footer">
-            <a href={EMERGENCY_HREF}>Emergency: call {EMERGENCY_NUMBER}</a>
+            <a href="#emergency-panel">Local emergency numbers</a>
+            {primaryEmergency ? (
+              <a href={primaryEmergencyHref}>Emergency: call {primaryEmergency}</a>
+            ) : null}
             <Link to="/login">Staff login</Link>
             <Link to="/privacy">Privacy</Link>
           </nav>
@@ -1112,6 +1415,7 @@ export default function Home() {
       <AlertModal
         hospital={alertTarget}
         open={Boolean(alertTarget)}
+        token={authToken}
         onClose={() => setAlertTarget(null)}
         onSent={handleAlertSent}
       />

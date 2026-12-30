@@ -35,6 +35,30 @@ export function createRequireAuth({ repository, verifyToken }) {
   });
 }
 
+/**
+ * Like createRequireAuth, but public endpoints use it to detect a demo-account
+ * session when an Authorization header is present. No header = anonymous.
+ */
+export function createOptionalAuth({ repository, verifyToken }) {
+  return asyncHandler(async (req, res, next) => {
+    const header = req.get('authorization') || '';
+    if (!header) return next();
+    const [scheme, token] = header.split(' ');
+    if (scheme !== 'Bearer' || !token) return next();
+    try {
+      const result = await verifyToken(token.trim());
+      const user = result?.user ?? result;
+      if (user?.id) {
+        req.user = user;
+        req.profile = await repository.getProfile(user.id);
+      }
+    } catch {
+      // Public endpoints ignore unreadable tokens; protected routes still reject.
+    }
+    return next();
+  });
+}
+
 export function requireRole(...roles) {
   return (req, res, next) => {
     if (!roles.includes(req.profile?.role)) {

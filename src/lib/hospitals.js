@@ -39,6 +39,7 @@ export function normalizeHospital(raw, now = Date.now()) {
     oxygen: toBool(source.oxygen),
     blood: toBool(source.blood),
     verified: toBool(source.verified),
+    isDemo: toBool(source.isDemo ?? source.is_demo),
     updatedAt,
     distanceKm: toFiniteNumber(source.distanceKm ?? source.distance_km),
     stale: typeof source.stale === 'boolean' ? source.stale : computedStale,
@@ -70,6 +71,7 @@ export function normalizeAlerts(payload) {
         hospitalId: source.hospitalId != null ? String(source.hospitalId) : null,
         note: source.note ? String(source.note) : '',
         createdAt: source.createdAt ?? source.created_at ?? null,
+        isDemo: toBool(source.isDemo ?? source.is_demo),
         patientName: source.patientName ?? source.patient_name ?? null,
         severity: source.severity ?? null,
       };

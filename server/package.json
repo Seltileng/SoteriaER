@@ -9,7 +9,9 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "test": "node --test",
-    "provision": "node scripts/provision.mjs"
+    "provision": "node scripts/provision.mjs",
+    "seed:demo": "node scripts/seed-demo.mjs",
+    "remove:demo": "node scripts/remove-demo.mjs"
   },
   "engines": {
     "node": "22.x"
