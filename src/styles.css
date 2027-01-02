@@ -656,10 +656,35 @@ code {
   color: var(--ink);
 }
 
+.site-header__signup {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 13px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.site-header__signup:hover {
+  border-color: var(--ink-soft);
+  background: var(--ink-soft);
+  color: var(--paper);
+}
+
 /* Light/dark toggle (label hides on narrow screens; icon + name remain) */
 .site-header__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
 }
 
@@ -690,6 +715,21 @@ code {
 
   .theme-toggle__text {
     display: none;
+  }
+
+  .site-header__inner {
+    gap: 8px;
+  }
+
+  .site-header__actions {
+    gap: 6px;
+  }
+
+  .site-header__login,
+  .site-header__signup {
+    padding: 8px 10px;
+    font-size: 0.78rem;
+    white-space: nowrap;
   }
 }
 
@@ -758,7 +798,9 @@ code {
    -------------------------------------------------------------------------- */
 
 .home-page {
+  --font: 'Roboto Variable', Roboto, 'Helvetica Neue', Arial, sans-serif;
   background: var(--paper);
+  font-family: 'Roboto Variable', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
 .hero {
@@ -772,6 +814,10 @@ code {
   grid-template-columns: minmax(0, 1fr);
   gap: 26px;
   align-items: center;
+}
+
+.hero__copy {
+  max-width: 46rem;
 }
 
 .hero h1 {
@@ -813,9 +859,8 @@ code {
 }
 
 @media (min-width: 900px) {
-  .hero__inner {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 44px;
+  .hero {
+    padding-top: clamp(28px, 5vw, 56px);
   }
 }
 
@@ -2185,10 +2230,6 @@ code {
   margin-top: 22px;
 }
 
-.landing-section__screenshot {
-  margin-top: 28px;
-}
-
 .landing-split {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -2244,10 +2285,58 @@ code {
   color: var(--green-dark);
 }
 
+.fee-note {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-size: 0.96rem;
+  line-height: 1.6;
+}
+
+.fee-note strong {
+  color: var(--ink);
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.landing-actions .btn {
+  flex: 1 1 200px;
+}
+
+.landing-figure {
+  margin: 0;
+}
+
+.landing-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface-soft);
+}
+
+.landing-figure--portrait {
+  width: 100%;
+  max-width: 420px;
+  margin-inline: auto;
+}
+
 @media (min-width: 900px) {
   .landing-split {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     gap: 44px;
+  }
+
+  .landing-figure--portrait {
+    max-width: 400px;
   }
 }
 
@@ -2299,68 +2388,6 @@ code {
   color: var(--ink-soft);
   font-size: 1rem;
   line-height: 1.65;
-}
-
-/* Reserved-size image slots: same box with or without an image. */
-.image-slot {
-  position: relative;
-  width: 100%;
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  border-radius: 16px;
-  background: var(--surface-soft);
-}
-
-.image-slot--hero {
-  aspect-ratio: 16 / 9;
-}
-
-.image-slot--standard {
-  aspect-ratio: 4 / 3;
-}
-
-.image-slot--screenshot {
-  max-width: 280px;
-  margin-inline: auto;
-  aspect-ratio: 9 / 16;
-}
-
-.image-slot__img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.image-slot--screenshot .image-slot__img {
-  object-fit: contain;
-}
-
-.image-slot__placeholder {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 16px;
-  color: var(--muted);
-  text-align: center;
-}
-
-.image-slot__label {
-  max-width: 38ch;
-  color: var(--ink-soft);
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.45;
-}
-
-.image-slot__size {
-  font-size: 1rem;
-  line-height: 1.45;
 }
 
 .privacy__inner {

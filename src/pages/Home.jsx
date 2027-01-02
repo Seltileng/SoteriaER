@@ -29,10 +29,10 @@ import {
   WifiOff,
   X,
 } from 'lucide-react';
+import '@fontsource-variable/roboto';
 import SiteHeader from '../components/SiteHeader';
 import Logo from '../components/Logo';
 import HospitalCard from '../components/HospitalCard';
-import ImageSlot from '../components/ImageSlot';
 import { IMAGES } from '../images';
 import AlertModal from '../components/AlertModal';
 import {
@@ -520,15 +520,16 @@ export default function Home() {
 
   return (
     <div className="home-page">
-      <SiteHeader theme="light" />
+      <SiteHeader theme="light" showAuth />
 
       <section className="hero">
         <div className="container hero__inner">
           <div className="hero__copy">
             <h1>Know where to go before you move.</h1>
             <p className="hero__lead">
-              See which nearby hospitals in Nigeria are accepting road-crash
-              patients now — beds, oxygen and blood included.
+              Find verified hospitals in Nigeria that are accepting emergency
+              patients now — beds, oxygen and blood included. You can also book
+              a virtual doctor consultation from home.
             </p>
             <div className="hero__actions">
               <button
@@ -549,9 +550,10 @@ export default function Home() {
                 Call {EMERGENCY_NUMBER}
               </a>
             </div>
-            <p className="hero__note">No account needed to search.</p>
+            <p className="hero__note">
+              No account needed to search for a hospital.
+            </p>
           </div>
-          <ImageSlot image={IMAGES.hero} variant="hero" className="hero__image" />
         </div>
       </section>
 
@@ -569,7 +571,7 @@ export default function Home() {
                 <MapPin size={21} />
               </span>
               <div>
-                <h2>Where is the crash?</h2>
+                <h2>Where do you need emergency care?</h2>
                 <p>
                   Use your location for the closest options, or search for a city or
                   address.
@@ -993,7 +995,7 @@ export default function Home() {
         </section>
         <section className="landing-section" aria-labelledby="how-title">
           <div className="container">
-            <p className="eyebrow">How it works</p>
+            <p className="eyebrow">How emergency search works</p>
             <h2 id="how-title">Three steps.</h2>
             <div className="safety-grid">
               <SafetyCard number="1" Icon={MapPin} title="Share your location">
@@ -1009,11 +1011,13 @@ export default function Home() {
                 reserve a bed.
               </SafetyCard>
             </div>
-            <ImageSlot image={IMAGES.screenshot} variant="screenshot" className="landing-section__screenshot" />
           </div>
         </section>
 
-        <section className="landing-section landing-section--alt" aria-labelledby="why-title">
+        <section
+          className="landing-section landing-section--alt"
+          aria-labelledby="why-title"
+        >
           <div className="container landing-split">
             <div className="landing-split__copy">
               <p className="eyebrow">Why SoteriaER</p>
@@ -1032,47 +1036,161 @@ export default function Home() {
                 <cite>World Health Organization</cite>
               </blockquote>
             </div>
-            <ImageSlot image={IMAGES.reason} variant="standard" />
+            <figure className="landing-figure landing-figure--portrait">
+              <img
+                src={IMAGES.why.src}
+                alt={IMAGES.why.alt}
+                width={IMAGES.why.width}
+                height={IMAGES.why.height}
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
           </div>
         </section>
 
-        <section className="landing-section" aria-labelledby="hospitals-title">
+        <section className="landing-section" aria-labelledby="virtual-title">
           <div className="container landing-split">
             <div className="landing-split__copy">
-              <p className="eyebrow">For hospitals</p>
-              <h2 id="hospitals-title">Tell people you can help — before they set out.</h2>
+              <p className="eyebrow">Virtual doctor consultations</p>
+              <h2 id="virtual-title">Talk to a verified doctor without travelling.</h2>
+              <p>
+                Create a patient account, choose an approved doctor and book an
+                available video consultation slot. Consultations happen through a
+                private video link, and your health profile and notes are encrypted.
+              </p>
               <ul className="benefit-list">
                 <li>
                   <Check size={20} aria-hidden="true" />
-                  <span>Show your live status: accepting or not, beds, oxygen and blood.</span>
+                  <span>
+                    Every doctor is verified by an admin before their profile can
+                    be listed or booked.
+                  </span>
                 </li>
                 <li>
                   <Check size={20} aria-hidden="true" />
-                  <span>Get an alert when someone is on the way to you.</span>
+                  <span>
+                    Pay in naira or US dollars through Paystack. Cancelling a paid
+                    appointment before it is completed triggers a full refund.
+                  </span>
                 </li>
                 <li>
                   <Check size={20} aria-hidden="true" />
-                  <span>No patient names or private details are collected.</span>
+                  <span>
+                    An emergency virtual consultation is free — no fee, commission
+                    or donation.
+                  </span>
+                </li>
+                <li>
+                  <Check size={20} aria-hidden="true" />
+                  <span>
+                    After a completed consultation, rate your doctor from 1 to 5.
+                    A doctor’s average rating is shown publicly after 50 ratings.
+                  </span>
                 </li>
               </ul>
-              <Link className="btn btn--primary btn--large" to="/login">
-                Register your hospital
-              </Link>
+              <p className="fee-note">
+                <strong>Consultation fees.</strong> Each doctor sets a fee from
+                ₦100 to ₦10,000,000. SoteriaER keeps 4%; an affiliated hospital
+                receives 1%; the doctor receives the rest. You can add an optional
+                2% donation to an active cause.
+              </p>
+              <div className="landing-actions">
+                <Link className="btn btn--primary btn--large" to="/signup?type=patient">
+                  Book a doctor
+                </Link>
+              </div>
             </div>
-            <ImageSlot image={IMAGES.hospital} variant="standard" />
+            <figure className="landing-figure">
+              <img
+                src={IMAGES.doctor.src}
+                alt={IMAGES.doctor.alt}
+                width={IMAGES.doctor.width}
+                height={IMAGES.doctor.height}
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
           </div>
         </section>
 
-        <section className="landing-section landing-section--alt" aria-labelledby="faq-title">
+        <section
+          className="landing-section landing-section--alt"
+          aria-labelledby="hospitals-title"
+        >
+          <div className="container landing-split">
+            <div className="landing-split__copy">
+              <p className="eyebrow">For hospitals and doctors</p>
+              <h2 id="hospitals-title">
+                Put your team on the map — and online.
+              </h2>
+              <p>
+                Hospitals register their location and go live after an admin
+                verifies the account. They can then update emergency status,
+                receive alerts, invite their doctors and manage appointments.
+              </p>
+              <ul className="benefit-list">
+                <li>
+                  <Check size={20} aria-hidden="true" />
+                  <span>
+                    Show your live status in the public search: accepting or not,
+                    beds, oxygen and blood.
+                  </span>
+                </li>
+                <li>
+                  <Check size={20} aria-hidden="true" />
+                  <span>
+                    Doctors upload a PDF credential for admin verification before
+                    they appear in patient search.
+                  </span>
+                </li>
+                <li>
+                  <Check size={20} aria-hidden="true" />
+                  <span>
+                    Verified hospitals can invite doctors and receive 1% of the
+                    consultation fees of their affiliated doctors.
+                  </span>
+                </li>
+              </ul>
+              <div className="landing-actions">
+                <Link
+                  className="btn btn--primary btn--large"
+                  to="/signup?type=hospital"
+                >
+                  Register your hospital
+                </Link>
+                <Link className="btn btn--outline btn--large" to="/signup?type=doctor">
+                  Join as a doctor
+                </Link>
+              </div>
+            </div>
+            <figure className="landing-figure">
+              <img
+                src={IMAGES.hospital.src}
+                alt={IMAGES.hospital.alt}
+                width={IMAGES.hospital.width}
+                height={IMAGES.hospital.height}
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          </div>
+        </section>
+
+        <section className="landing-section" aria-labelledby="faq-title">
           <div className="container faq">
             <p className="eyebrow">Questions</p>
             <h2 id="faq-title">Frequently asked questions</h2>
             <details className="faq__item">
               <summary>Is it free?</summary>
-              <p>Yes. SoteriaER is free to use, and you do not need an account to search.</p>
+              <p>
+                Finding a hospital, calling and sending an alert are free, and no
+                account is needed. Emergency virtual consultations are also free.
+                Other virtual consultations are paid at the doctor’s fee.
+              </p>
             </details>
             <details className="faq__item">
-              <summary>How are statuses kept accurate?</summary>
+              <summary>How are hospital statuses kept accurate?</summary>
               <p>
                 Hospital staff update their own status. SoteriaER shows when each
                 status was last updated. If an update is old, the hospital is
@@ -1080,10 +1198,37 @@ export default function Home() {
               </p>
             </details>
             <details className="faq__item">
+              <summary>How are doctors verified?</summary>
+              <p>
+                A doctor uploads a PDF credential, which is stored privately and
+                reviewed by an admin. Only doctors who are approved, have set a
+                consultation fee and, where applicable, are linked to a verified
+                hospital can be listed and booked.
+              </p>
+            </details>
+            <details className="faq__item">
+              <summary>How do payments and refunds work?</summary>
+              <p>
+                Virtual consultations are paid through Paystack in naira or US
+                dollars. Card details are handled by Paystack and never stored by
+                SoteriaER. If you cancel a paid appointment before it is completed,
+                the payment is refunded in full through Paystack.
+              </p>
+            </details>
+            <details className="faq__item">
+              <summary>When can I rate a doctor?</summary>
+              <p>
+                You can rate a doctor once after a completed consultation, from 1
+                to 5 with an optional comment. A doctor’s average rating is shown
+                publicly only after 50 ratings.
+              </p>
+            </details>
+            <details className="faq__item">
               <summary>Does an alert reserve a bed?</summary>
               <p>
                 No. An alert only tells the hospital to expect a possible patient.
-                Call ahead to confirm they can take you.
+                Call ahead to confirm they can take you. Keep patient names and
+                private details out of the alert note.
               </p>
             </details>
           </div>
@@ -1099,7 +1244,8 @@ export default function Home() {
           </div>
           <nav className="site-footer__links" aria-label="Footer">
             <a href={EMERGENCY_HREF}>Emergency: call {EMERGENCY_NUMBER}</a>
-            <Link to="/login">Staff login</Link>
+            <Link to="/login">Log in</Link>
+            <Link to="/signup">Sign up</Link>
             <Link to="/privacy">Privacy</Link>
           </nav>
           <p className="site-footer__legal">
